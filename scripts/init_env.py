@@ -47,7 +47,7 @@ def update_env() -> str:
     """Điền các biến thiếu trong .env; giữ nguyên giá trị đã có. Trả về nội dung .env."""
     names = [k for k in _parse(_read(ENV_EXAMPLE)) if k != "LLM_API_KEY" and k != "LLM_MODEL"]
     cur = _parse(_read(ENV_FILE))
-    for k in names:
+    for k in names + list(FIXED):
         cur.setdefault(k, FIXED.get(k, secrets.token_hex(16)))
     lines = [f"# Sinh bởi scripts/init_env.py — KHÔNG commit (đã gitignore)."]
     lines += [f"{k}={cur[k]}" for k in sorted(cur)]
