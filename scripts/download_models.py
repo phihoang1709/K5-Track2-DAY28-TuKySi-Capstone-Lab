@@ -13,7 +13,9 @@ DEST = os.path.join(ROOT, "models", "paraphrase-multilingual-MiniLM-L12-v2")
 
 
 def main() -> None:
-    if os.path.exists(os.path.join(DEST, "config.json")):
+    # file lon nhat la marker "da tai xong" (config.json co the tai som roi roi)
+    if os.path.exists(os.path.join(DEST, "model.safetensors")) and \
+            os.path.exists(os.path.join(DEST, "1_Pooling")):
         print(f"OK: da co model tai {DEST} (bo qua tai lai)")
         return
     try:

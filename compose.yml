@@ -40,7 +40,8 @@ services:
       retries: 20
 
   minio:
-    image: minio/minio:RELEASE.2025-10-15T17-29-55Z
+    # MinIO rut image khoi Docker Hub 9/2026 -> dung silo (fork AGPL cung MinIO, cung lenh/env/dinh dang du lieu)
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     mem_limit: 800m
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -58,9 +59,10 @@ services:
       timeout: 5s
       retries: 20
 
-  # one-shot: tạo 3 bucket rồi thoát mã 0 (không dùng `compose up --wait`)
+  # one-shot: tao 3 bucket roi thoat ma 0 (khong dung `compose up --wait`)
+  # mc: fork pgsty (minio/mc da bi xoa khoi Hub 9/2026), ghim digest
   minio-init:
-    image: minio/mc:RELEASE.2025-10-15T17-29-55Z
+    image: pgsty/mc@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
     mem_limit: 128m
     depends_on:
       minio:

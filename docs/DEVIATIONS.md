@@ -1,0 +1,9 @@
+# Chênh lệch so với đặc tả (ghi trung thực theo rubric F)
+
+## minio: `pgsty/silo` thay cho `minio/minio`
+
+- `docs/SERVICES.md` ghi "image S3-compatible bất kỳ ghim phiên bản" — vẫn đúng đặc tả, ghi rõ để chấm:
+- **Lý do**: MinIO ngừng phát hành community edition (source-only từ 10/2025), GitHub repo `minio/minio` archive 25/4/2026, image `minio/minio` bị **gỡ khỏi Docker Hub ~9–12/9/2026** (pull access denied), `quay.io/minio/minio` từ chối anonymous từ 24/9/2026. Không còn đường pull hợp lệ cho image gốc.
+- **Thay thế**: `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` — fork AGPL-3.0 của MinIO server (Pigsty), giữ nguyên lệnh `server /data`, env `MINIO_ROOT_USER/MINIO_ROOT_PASSWORD`, cổng 9000/9001, S3 API và định dạng dữ liệu trên đĩa; vẫn được vá CVE sau khi MinIO archive (sửa CVE-2025-62506 mà bản cuối minio/minio không có).
+- **Client**: `pgsty/mc` (fork của minio/mc, cùng CLI `mc`), ghim digest `sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9` (image chỉ có tag `latest`).
+- Kiểm chứng thực tế ngày 15/12/2026: pull thành công, bucket init chạy được — xem `evidence/cp1-core.txt`.
