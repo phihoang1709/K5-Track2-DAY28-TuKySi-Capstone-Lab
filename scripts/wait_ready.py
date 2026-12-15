@@ -25,14 +25,17 @@ def compose_ps() -> dict:
         ["docker", "compose", "ps", "-a", "--format", "json"],
         capture_output=True, text=True, cwd=ROOT,
     ).stdout.strip()
-    # `docker compose ps --format json` moi phat sinh JSON-lines, cu phat mang
-    if not out:
-        return {}
-    try:
-        data = json.loads(out)
-        return {c["Service"]: c for c in (data if isinstance(data, list) else [data])}
-    except json.JSONDecodeError:
-        return {}
+    # `docker compose ps --format json` phat JSON-lines (moi dong mot object)
+    services = {}
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        try:
+            c = json.loads(line)
+            services[c.get("Service", "")] = c
+        except json.JSONDecodeError:
+            continue
+    return services
 
 
 def status() -> dict:

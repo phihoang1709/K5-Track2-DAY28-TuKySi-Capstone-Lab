@@ -18,6 +18,7 @@ model_list:
 
 litellm_settings:
   drop_params: true
+  success_callback: ["prometheus"]   # bat /metrics (litellm_*), auth mac dinh can key
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

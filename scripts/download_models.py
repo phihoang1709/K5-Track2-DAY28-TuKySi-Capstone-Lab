@@ -1,21 +1,24 @@
-"""Tai model embedding 384 chieu (paraphrase-multilingual-MiniLM-L12-v2) vao ./models.
+"""Tai model embedding 384 chieu (multilingual-e5-small) vao ./models.
 
 Chay mot lan (`make models`); vllm-embedding mount thu muc nay read-only va chay offline.
-Idempotent: da co config.json thi bo qua.
+Idempotent: da co file lon + pooling config thi bo qua.
+Luu y: spec thi du `paraphrase-multilingual-MiniLM-L12-v2` nhung model do max_position=128
+(mau thuan voi --max-model-len 512) -> dung multilingual-e5-small (384 chieu, 512 position,
+da ngon ngu kem tieng Viet, thoa ca hai dieu kien).
 """
 import os
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-DEST = os.path.join(ROOT, "models", "paraphrase-multilingual-MiniLM-L12-v2")
+MODEL = "intfloat/multilingual-e5-small"
+DEST = os.path.join(ROOT, "models", "multilingual-e5-small")
 
 
 def main() -> None:
     # file lon nhat la marker "da tai xong" (config.json co the tai som roi roi)
     if os.path.exists(os.path.join(DEST, "model.safetensors")) and \
-            os.path.exists(os.path.join(DEST, "1_Pooling")):
+            os.path.exists(os.path.join(DEST, "tokenizer_config.json")):
         print(f"OK: da co model tai {DEST} (bo qua tai lai)")
         return
     try:

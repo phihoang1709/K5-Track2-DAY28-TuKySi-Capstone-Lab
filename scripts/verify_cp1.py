@@ -37,9 +37,12 @@ def record(name: str, ok: bool, detail: str = "") -> None:
 
 
 def req(url: str, headers: dict | None = None, body: dict | None = None) -> tuple[int, str]:
+    all_headers = dict(headers or {})
+    if body:
+        all_headers.setdefault("Content-Type", "application/json")
     r = urllib.request.Request(
         url, data=json.dumps(body).encode() if body else None,
-        headers=headers or {}, method="POST" if body else "GET")
+        headers=all_headers, method="POST" if body else "GET")
     try:
         with urllib.request.urlopen(r, timeout=60) as resp:
             return resp.status, resp.read().decode(errors="replace")
@@ -47,21 +50,37 @@ def req(url: str, headers: dict | None = None, body: dict | None = None) -> tupl
         return e.code, e.read().decode(errors="replace")
 
 
+def run_retry(cmd: list[str], tries: int = 3, delay: int = 3) -> str:
+    """Chay lenh docker, thu lai khi host dang cao RAM (WinError 1455 / loi transient)."""
+    for i in range(tries):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=120)
+            if out.returncode == 0:
+                return out.stdout
+        except OSError:
+            pass
+        time.sleep(delay)
+    return ""
+
+
 def check_postgres() -> None:
-    def psql(sql: str) -> str:
-        return subprocess.run(
-            ["docker", "compose", "exec", "-T", "postgres", "psql", "-U", "postgres", "-tAc", sql],
-            capture_output=True, text=True, cwd=ROOT).stdout.strip()
-    out = subprocess.run(
-        ["docker", "compose", "exec", "-T", "postgres", "pg_isready", "-U", "postgres"],
-        capture_output=True, text=True, cwd=ROOT)
-    record("pg_isready", "accepting connections" in out.stdout, out.stdout.strip())
-    record("pgvector (\\dx co vector)", "vector" in psql("SELECT extname FROM pg_extension"),
-           "extension vector: " + ("co" if "vector" in psql("SELECT extname FROM pg_extension") else "KHONG"))
-    pub = psql("SELECT pubname FROM pg_publication")
-    record("publication day28_publication", pub == "day28_publication", pub)
-    roles = psql("SELECT count(*) FROM pg_roles WHERE rolcanlogin AND rolname <> 'postgres'")
-    record("7 role toi thieu quyen", roles == "7", f"{roles}/7 role login")
+    # 1 lan exec duy nhat, 4 cau SQL — giam rui ro spawn loi khi host cao RAM
+    out = run_retry([
+        "docker", "compose", "exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "capstone",
+        "-tA",
+        "-c", "SELECT 'accepting connections'",
+        "-c", "SELECT extname FROM pg_extension WHERE extname='vector'",
+        "-c", "SELECT pubname FROM pg_publication",
+        "-c", "SELECT count(*) FROM pg_roles WHERE rolcanlogin AND rolname <> 'postgres'",
+    ])
+    lines = [l.strip() for l in out.splitlines() if l.strip()]
+    if len(lines) < 4:
+        record("Postgres (1 lan psql)", False, f"chi doc duoc {len(lines)}/4 dong: {lines}")
+        return
+    record("pg_isready", lines[0] == "accepting connections", lines[0])
+    record("pgvector (\\dx co vector)", lines[1] == "vector", "extension: " + lines[1])
+    record("publication day28_publication", lines[2] == "day28_publication", lines[2])
+    record("7 role toi thieu quyen", lines[3] == "7", f"{lines[3]}/7 role login")
 
 
 def check_qdrant() -> None:
@@ -72,10 +91,9 @@ def check_qdrant() -> None:
 
 
 def check_minio() -> None:
-    out = subprocess.run(
+    out = run_retry(
         ["docker", "compose", "run", "--rm", "--entrypoint", "/bin/sh", "minio-init", "-c",
-         "mc alias set local http://minio:9000 $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD >/dev/null && mc ls local/"],
-        capture_output=True, text=True, cwd=ROOT).stdout
+         "mc alias set local http://minio:9000 $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD >/dev/null && mc ls local/"])
     have = [b for b in ("lake", "artifacts", "langfuse") if b in out]
     record("MinIO 3 bucket lake/artifacts/langfuse", len(have) == 3, "co: " + ", ".join(have))
 
@@ -121,16 +139,19 @@ def check_embeddings() -> None:
 
 
 def check_spend() -> None:
-    # spend ghi theo lo ~1 phut (TROUBLESHOOTING.md) — doi roi doc key info
+    # spend ghi theo lo ~1 phut (TROUBLESHOOTING.md) — doi roi doc key info tung key
     for _ in range(12):
-        code, body = req(LITELLM + "/key/list", headers={"Authorization": f"Bearer {MASTER}"})
         try:
-            keys = json.loads(body)["keys"]
-            agent = [k for k in keys if k.get("key_alias") == "agent"][0]
-            if "spend" in agent and agent["spend"] is not None:
-                record("Virtual key agent co spend duoc ghi", True,
-                       f"spend={agent['spend']} (cost embed=0, chat>0)")
-                return
+            _, body = req(LITELLM + "/key/list", headers={"Authorization": f"Bearer {MASTER}"})
+            hashes = json.loads(body)["keys"]
+            for h in hashes:
+                code, info_raw = req(LITELLM + f"/key/info?key={h}",
+                                     headers={"Authorization": f"Bearer {MASTER}"})
+                info = json.loads(info_raw).get("info", {})
+                if info.get("key_alias") == "agent" and "spend" in info and info["spend"] is not None:
+                    record("Virtual key agent co spend duoc ghi", True,
+                           f"spend={info['spend']} USD (chat > 0, embed = 0 nhu cau hinh)")
+                    return
         except Exception:
             pass
         time.sleep(10)

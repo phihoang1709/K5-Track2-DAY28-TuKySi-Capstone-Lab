@@ -60,7 +60,7 @@ def update_llm_env() -> str:
     """Tạo .llm.env khung nếu chưa có; không đè giá trị người dùng đã điền."""
     cur = _parse(_read(LLM_ENV_FILE))
     cur.setdefault("LLM_API_KEY", "")
-    cur.setdefault("LLM_MODEL", "openrouter/anthropic/claude-3-5-haiku")
+    cur.setdefault("LLM_MODEL", "openrouter/anthropic/claude-haiku-4.5")
     text = (
         "# Key mô hình của NHÓM (gitignored, chmod 600). Điền OPENROUTER key vào LLM_API_KEY.\n"
         f"LLM_API_KEY={cur['LLM_API_KEY']}\n"
