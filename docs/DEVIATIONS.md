@@ -7,3 +7,14 @@
 - **Thay thế**: `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` — fork AGPL-3.0 của MinIO server (Pigsty), giữ nguyên lệnh `server /data`, env `MINIO_ROOT_USER/MINIO_ROOT_PASSWORD`, cổng 9000/9001, S3 API và định dạng dữ liệu trên đĩa; vẫn được vá CVE sau khi MinIO archive (sửa CVE-2025-62506 mà bản cuối minio/minio không có).
 - **Client**: `pgsty/mc` (fork của minio/mc, cùng CLI `mc`), ghim digest `sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9` (image chỉ có tag `latest`).
 - Kiểm chứng thực tế ngày 15/12/2026: pull thành công, bucket init chạy được — xem `evidence/cp1-core.txt`.
+
+## vllm-embedding: `intfloat/multilingual-e5-small` thay cho `paraphrase-multilingual-MiniLM-L12-v2`
+
+- **Lý do**: model ví dụ trong `docs/SERVICES.md` có `max_position_embeddings=128`, mâu thuẫn với chính flag bắt buộc `--max-model-len 512` của đặc tả (vLLM từ chối khởi động). `multilingual-e5-small` thỏa cả hai điều kiện đặc tả: 384 chiều, max position 512, đa ngôn ngữ (tiếng Việt tốt hơn MiniLM).
+- Kiểm chứng: container healthy, `POST /v1/embeddings` qua alias `embed` trả đúng 384 chiều — xem `evidence/cp1-core.txt`.
+
+## Alias `llm`: `openrouter/anthropic/claude-haiku-4.5` (slug ví dụ đã hết hạn)
+
+- **Lý do**: slug Haiku lớp cũ do OpenRouter ngừng serve (12/2026): "no provider serves this model anymore". Haiku 4.5 là(slug Haiku hạng nhỏ-rẻ hiện tại, đúng gợi ý "hạng Haiku" của đặc tả: tool calling, tiếng Việt, context lớn.
+- Kiểm chứng: chat qua alias `llm` HTTP 200, trả lời tiếng Việt; chi phí ~0.0005 USD/lệnh.
+
