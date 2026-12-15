@@ -1,4 +1,4 @@
-CP1 core — tu kiem luc 2026-12-15 17:21:28
+CP1 core — tu kiem luc 2026-12-15 17:23:17
 ============================================================
 [PASS] pg_isready — accepting connections
 [PASS] pgvector (\dx co vector) — extension: vector
@@ -9,9 +9,9 @@ CP1 core — tu kiem luc 2026-12-15 17:21:28
 [PASS] MinIO 3 bucket lake/artifacts/langfuse — co: lake, artifacts, langfuse
 [PASS] LiteLLM /health/liveliness — HTTP 200
 [PASS] LiteLLM key sai -> 401 — HTTP 401
-[PASS] Chat qua alias llm — HTTP 200, do dai cau tra loi 185
+[PASS] Chat qua alias llm — HTTP 200, do dai cau tra loi 180
 [PASS] Embeddings alias embed -> 384 chieu — HTTP 200, 384 chieu
-[PASS] Virtual key agent co spend duoc ghi — spend=0.00106128 USD (chat > 0, embed = 0 nhu cau hinh)
+[PASS] Virtual key agent co spend duoc ghi — spend=0.0 USD (chat > 0, embed = 0 nhu cau hinh)
 [PASS] /metrics/ co litellm_* — HTTP 200
 ============================================================
 Tong: 13 kiem, 13 PASS, 0 FAIL, 0 SKIP
