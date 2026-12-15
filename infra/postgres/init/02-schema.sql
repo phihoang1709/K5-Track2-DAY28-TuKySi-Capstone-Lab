@@ -41,6 +41,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA crm, erp TO cdc, agent_app;
 GRANT USAGE ON SCHEMA serving TO ingest, agent_app;
 GRANT USAGE, CREATE ON SCHEMA serving TO ingest;
 ALTER DEFAULT PRIVILEGES IN SCHEMA serving GRANT SELECT, INSERT, UPDATE ON TABLES TO ingest;
+-- agent_app doc CRM/ERP/serving (SERVICES.md) — bang serving do pipeline tao o CP3
+GRANT SELECT ON ALL TABLES IN SCHEMA serving TO agent_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA serving GRANT SELECT ON TABLES TO agent_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE ingest IN SCHEMA serving GRANT SELECT ON TABLES TO agent_app;
 -- agent_app chi DUOC doc, tru INSERT vao erp.credit_requests
 GRANT INSERT ON erp.credit_requests TO agent_app;
 

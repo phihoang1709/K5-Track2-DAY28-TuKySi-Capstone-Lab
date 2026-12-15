@@ -10,6 +10,7 @@ up:
 	python scripts/init_env.py
 	docker compose up -d
 	python scripts/wait_ready.py
+	python scripts/litellm_keys.py
 
 stop:
 	docker compose stop

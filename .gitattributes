@@ -1,0 +1,6 @@
+# Lab chay file trong Linux container: shell script/Makefile phai LF,
+# CRLF lam hong shebang (exit 127) va recipe make. Ep LF cho ca repo.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.safetensors binary

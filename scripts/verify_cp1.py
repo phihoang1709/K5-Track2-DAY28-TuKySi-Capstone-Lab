@@ -148,7 +148,8 @@ def check_spend() -> None:
                 code, info_raw = req(LITELLM + f"/key/info?key={h}",
                                      headers={"Authorization": f"Bearer {MASTER}"})
                 info = json.loads(info_raw).get("info", {})
-                if info.get("key_alias") == "agent" and "spend" in info and info["spend"] is not None:
+                if info.get("key_alias") == "agent" and "spend" in info and info["spend"] is not None \
+                        and float(info["spend"]) > 0:
                     record("Virtual key agent co spend duoc ghi", True,
                            f"spend={info['spend']} USD (chat > 0, embed = 0 nhu cau hinh)")
                     return
