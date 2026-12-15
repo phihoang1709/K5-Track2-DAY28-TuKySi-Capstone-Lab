@@ -2,6 +2,9 @@
 .openrouter.env
 .llm.env
 *.env
+models/
+.superpowers/
+.opencode/
 *.pem
 *.key
 volumes/
