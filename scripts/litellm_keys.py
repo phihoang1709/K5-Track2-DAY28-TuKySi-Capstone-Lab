@@ -2,6 +2,7 @@
 
 Key alias da ton tai thi dung lai; key moi duoc luu vao .env (gitignored).
 """
+import hashlib
 import json
 import os
 import sys
@@ -20,6 +21,7 @@ KEYS = [
     # (alias, max_budget USD, models duoc dung)
     ("agent", 1.0, ["llm", "embed"]),
     ("research", 0.5, ["llm"]),
+    ("knowledge", 0.1, ["embed"]),
 ]
 
 
@@ -39,18 +41,23 @@ def call(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
 
 def main() -> None:
     cur = _parse(_read(ENV_FILE))
-    _, existing = call("GET", "/key/list")
-    aliases = {k.get("key_alias"): k.get("token") or k.get("key")
-               for k in existing.get("keys", [])}
     changed = False
     for alias, budget, models in KEYS:
-        if alias in aliases and cur.get(f"LITELLM_{alias.upper()}_KEY"):
-            print(f"OK: key '{alias}' da ton tai")
-            continue
+        key = cur.get(f"LITELLM_{alias.upper()}_KEY")
+        if key:
+            digest = hashlib.sha256(key.encode()).hexdigest()
+            status, result = call("GET", f"/key/info?key={digest}")
+            info = result.get("info") or {}
+            if status == 200 and info.get("key_alias") == alias:
+                if info.get("max_budget") != budget or set(info.get("models", [])) != set(models):
+                    raise RuntimeError(f"Sai ngan sach hoac model cho key {alias}")
+                print(f"OK: key '{alias}' da ton tai")
+                continue
         code, resp = call("POST", "/key/generate", {
             "key_alias": alias, "max_budget": budget, "models": models,
         })
-        assert code == 200, f"tao key {alias} that bai: {code} {resp}"
+        if code != 200:
+            raise RuntimeError(f"tao key {alias} that bai: HTTP {code}")
         cur[f"LITELLM_{alias.upper()}_KEY"] = resp["key"]
         changed = True
         print(f"OK: tao key '{alias}' (ngan sach {budget} USD, models {models})")

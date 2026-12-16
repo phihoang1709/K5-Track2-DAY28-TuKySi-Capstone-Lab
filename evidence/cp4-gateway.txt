@@ -1,0 +1,20 @@
+﻿2026-12-16T18:47:38.302450+00:00
+PASS 3 MCP endpoints reject missing JWT
+PASS P4 permission function and direct MCP deny viewer read_erp
+LiteLLM tools/list ['actions-create_credit_request', 'data-describe_dataset', 'data-get_lineage', 'data-query_gold', 'data-read_crm', 'data-read_erp', 'knowledge-get_document', 'knowledge-search_documents']
+PASS LiteLLM forwards JWT, analyst allowed and viewer denied
+PASS viewer read_crm via gateway
+PASS viewer create_credit_request denied, 0 rows
+PASS concurrent identical calls, 1 SQL row R-302555107831114495510207491275875078421
+PASS same key with changed amount rejected
+PASS unknown account rejected
+Removed CP4 fixture
+PASS LiteLLM embed, 384 dimensions
+PASS Qdrant search/get role viewer
+PASS Qdrant search/get role research
+PASS Qdrant search/get role analyst
+PASS Qdrant search/get role admin
+PASS research-agent -> mcp-knowledge with short-lived research JWT
+Removed CP4 points
+PASS A2A public agent card and unauthorized POST rejected
+PASS authenticated A2A message/send, blank question ends in failed

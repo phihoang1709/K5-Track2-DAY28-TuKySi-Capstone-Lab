@@ -1,0 +1,4 @@
+﻿2026-12-17T01:47:47.6346313+07:00
+.venv/Scripts/python -X utf8 -m pytest -p no:cacheprovider -q services/gateway/tests services/agent-api/tests tests/test_acceptance_unit.py --tb=short
+.......................                                                  [100%]
+23 passed in 23.57s

@@ -1,0 +1,11 @@
+﻿docker compose exec -T sandbox-runner python - < scripts/verify_sandbox.py
+2026-12-16T18:49:27.474014+00:00
+PASS authenticated probe {'kernel': '6.6.87.2-microsoft-standard-WSL2', 'runtime': 'runc'}
+PASS image override rejected
+PASS uid and sum(1..100) {'exit_code': 0, 'timed_out': False, 'stdout': '65534 5050\n', 'stderr': '', 'oom_killed': False, 'runtime': 'runc', 'seconds': 0.463}
+PASS no egress OSError: [Errno 101] Network is unreachable
+PASS root filesystem OSError: [Errno 30] Read-only file system: '/var/tmp/probe'
+PASS output limits 4000/2000
+PASS timeout {'exit_code': 137, 'timed_out': True, 'stdout': '', 'stderr': '', 'oom_killed': False, 'runtime': 'runc', 'seconds': 10.555}
+PASS no child containers left
+PASS metrics

@@ -1,0 +1,4 @@
+docker==7.1.0
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+prometheus-client>=0.21,<1

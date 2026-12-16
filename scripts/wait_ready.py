@@ -42,8 +42,7 @@ def status() -> dict:
     ps = compose_ps()
     checks = {}
     for svc in ("postgres", "minio", "vllm-embedding", "litellm"):
-        checks[svc] = "healthy" in ps.get(svc, {}).get("Status", "") or \
-            ps.get(svc, {}).get("Health", "") == "healthy"
+        checks[svc] = ps.get(svc, {}).get("Health", "") == "healthy"
     init = ps.get("minio-init", {}).get("State", "") == "exited" and \
         ps.get("minio-init", {}).get("ExitCode", "-1") == 0
     checks["minio-init"] = init

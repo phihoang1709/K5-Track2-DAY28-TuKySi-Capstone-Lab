@@ -273,6 +273,7 @@ from app.security import (  # noqa: E402
 )
 from app.tools import (  # noqa: E402
     GatewayToolClient,
+    ToolPermissionError,
     TurnTracker,
     build_agent_tools,
     normalize_tool_name,
@@ -478,6 +479,8 @@ def test_viewer_denied_stub_and_hitl_approval_reject() -> None:
     async def _run() -> None:
         # 1. Viewer calling read_erp hits Layer-1 stub and records denied_tools
         viewer_claims = UserClaims("viewer", "viewer", 0, 9999999999, "tok")
+        with pytest.raises(ToolPermissionError):
+            await gw.execute_direct_tool("read_erp", {}, viewer_claims)
         viewer_tools = {t.name: t for t in build_agent_tools(gw, viewer_claims, "viewer:t1", cfg)}
         tracker = TurnTracker(role="viewer")
         tok = set_turn_tracker(tracker)
@@ -492,6 +495,9 @@ def test_viewer_denied_stub_and_hitl_approval_reject() -> None:
         # 2. Analyst calling create_credit_request -> approved -> calls MCP with deterministic key
         global _INTERRUPT_HANDLER
         analyst_claims = UserClaims("analyst", "analyst", 0, 9999999999, "tok")
+        with pytest.raises(ToolPermissionError, match="/chat/resume"):
+            await gw.execute_direct_tool("actions-create_credit_request", {}, analyst_claims)
+        assert gw.calls == []
         analyst_tools = {t.name: t for t in build_agent_tools(gw, analyst_claims, "analyst:t1", cfg)}
 
         _INTERRUPT_HANDLER = lambda payload: {"approved": True}
@@ -522,7 +528,14 @@ def test_viewer_denied_stub_and_hitl_approval_reject() -> None:
             reset_turn_tracker(tok3)
 
     asyncio.run(_run())
-    assert len(AGENT_TOOL_DENIED_TOTAL.events) >= 1
+    if hasattr(AGENT_TOOL_DENIED_TOTAL, "events"):  # Offline stub
+        assert len(AGENT_TOOL_DENIED_TOTAL.events) >= 1
+    else:
+        from prometheus_client import REGISTRY
+        denied = REGISTRY.get_sample_value(
+            "day28_agent_tool_denied_total", {"tool": "read_erp", "role": "viewer"}
+        )
+        assert denied is not None and denied >= 1
 
 
 def test_agent_service_empty_retry_interrupt_and_thread_isolation() -> None:

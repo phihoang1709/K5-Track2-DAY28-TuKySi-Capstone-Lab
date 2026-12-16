@@ -2,7 +2,7 @@
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
 
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
+> Nhánh P3 đã tích hợp Core, Gateway/Tools và sandbox. Xem [hướng dẫn chạy, kiểm thử và kết nối P3](docs/INTEGRATION-P3.md). Trong tài liệu 7 chặng, phần này thuộc CP4 và một phần CP5.
 
 ## Bài toán
 

@@ -23,3 +23,18 @@ litellm_settings:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
+
+# Each upstream verifies its own JWT from x-mcp-<name>-authorization.
+mcp_servers:
+  data:
+    url: http://mcp-data:28112/mcp
+    transport: http
+    allow_all_keys: true
+  knowledge:
+    url: http://mcp-knowledge:28113/mcp
+    transport: http
+    allow_all_keys: true
+  actions:
+    url: http://mcp-actions:28114/mcp
+    transport: http
+    allow_all_keys: true

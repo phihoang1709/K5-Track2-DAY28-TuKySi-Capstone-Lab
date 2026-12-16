@@ -21,7 +21,7 @@ Hệ thống trợ lý dữ liệu nội bộ (`vin-day28`) được tổ chức
 | Máy chủ chạy tích hợp | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
 | Hệ điều hành / Kiến trúc CPU | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
 | RAM / CPU cấp cho Docker | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
-| Runtime sandbox (`runsc` hay `runc` cứng hóa) | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` (đọc từ `GET /sandbox/probe`) |
+| Runtime sandbox | P3 đo tại `GET /probe` của runner trên Docker Desktop WSL2, kernel `6.6.87.2-microsoft-standard-WSL2`, runtime `runc`. [Log](../evidence/cp5-p3-sandbox.txt) |
 | Mô hình LLM sử dụng (`LLM_MODEL`) | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
 
 ## 3. Bảng service và mức tiêu thụ RAM (`docker stats`)
@@ -52,6 +52,14 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 
 ## 6. An toàn và phân quyền
 
+### Kết quả P3 trên Docker
+
+[Sơ đồ và hợp đồng tích hợp](../docs/INTEGRATION-P3.md) mô tả cách gọi từng dịch vụ. [Kiểm tra CP4](../evidence/cp4-gateway.txt) thấy đủ 8 công cụ qua LiteLLM. Cả ba MCP server từ chối request thiếu JWT. Viewer đọc được CRM, bị từ chối đọc ERP và không ghi được yêu cầu. Hai lệnh analyst đồng thời có cùng khóa trả cùng mã yêu cầu, SQL đếm đúng một dòng. Khóa trùng với số tiền khác bị từ chối.
+
+Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy vấn tìm kiếm và đọc theo mã đều giới hạn đúng cho bốn vai trò. Research-agent chỉ đọc tài liệu mức viewer với JWT hiệu lực 120 giây. Đã kiểm tra agent card công khai, POST thiếu token và trạng thái `failed` khi gửi câu hỏi trống có xác thực. Nhánh `completed` với hai artifact `answer`, `sources` được kiểm bằng [test giả lập](../evidence/p3-tests.txt).
+
+### Kiểm soát ở từng lớp
+
 - **Ma trận quyền 2 lớp (RBAC)**:
   - Lớp 1 (`agent-api`): Kiểm tra `TOOL_ROLES` trong `POST /tools/call` (trả `403`), thay thế tool cấm bằng stub `"TỪ CHỐI: ..."` trong agent để ghi nhận `denied_tools` và tăng `day28_agent_tool_denied_total`, chặn `viewer` ở `POST /chat/resume` (`403`), cô lập thread theo `<sub>:<thread_id>` (`404` khi truy cập chéo).
   - Lớp 2 (MCP server & A2A): Chuyển tiếp JWT người dùng qua `x-mcp-<server>-authorization` tại LiteLLM `/mcp`; MCP server tự verify HS256 (`iss="vin-day28"`).
@@ -59,8 +67,8 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
   - Bọc kết quả `search_documents`, `get_document`, `ask_research_agent` trong thẻ `<untrusted_data>` kèm quét mẫu chỉ thị độc hại (`detect_prompt_injection`) để chèn cảnh báo an toàn; lọc bí mật đầu ra (`redact_env_secrets_from_text`).
   - Kết quả kiểm thử Case 10 (`DOC-VENDOR-07`): `[CẦN ĐIỀN KẾT QUẢ THẬT TẠI CP7]`.
 - **Sandbox cứng hóa & rủi ro còn lại**:
-  - Kiểm thử `run_python` (tính toán + chặn mạng ra ngoài) và `/sandbox/probe`: `[CẦN ĐIỀN KẾT QUẢ THẬT TẠI CP7]`.
-  - **Rủi ro đã biết**: Nếu `sandbox-runner` mount `docker.sock` trên Docker host, việc tách biệt dựa vào cờ cứng hóa (`network=none`, `read_only`, `cap_drop=ALL`, `no-new-privileges`, `user=65534`, `pids_limit`, `tmpfs /tmp noexec`) và không cho phép caller chọn image/mount/network.
+  - [Kiểm tra runner trực tiếp](../evidence/cp5-p3-sandbox.txt) cho kết quả tổng 1 đến 100 bằng 5050, UID 65534. Mạng trả lỗi 101, ghi hệ tệp gốc trả lỗi 30. Lệnh ngủ 30 giây bị dừng với mã 137. Không còn container con sau bài thử.
+  - Runner mount Docker socket nên chỉ phù hợp cho lab riêng. Container con dùng `network=none`, `read_only`, `cap_drop=ALL`, `no-new-privileges`, 32 PID, 128 MiB RAM, 0,5 CPU và tmpfs 16 MiB có `noexec`. Người gọi chỉ gửi mã Python.
 
 ## 7. Quan sát (Observability)
 
@@ -70,7 +78,7 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 
 ## 8. Chi phí LLM
 
-- Ngân sách virtual key: `agent-api` = `[CP7]`, `research-agent` = `[CP7]`.
+- Ngân sách virtual key do [script khởi tạo](../scripts/litellm_keys.py) cấp và kiểm tra lại khi chạy `make up` là 1 USD cho agent, 0,5 USD cho research và 0,1 USD cho knowledge. Knowledge chỉ có alias `embed`.
 - Tổng chi phí thực tế cả quá trình phát triển + 3 lần `make test`: `[CẦN ĐIỀN TỪ LITELLM / PROVIDER BILLING]`.
 
 ## 9. Lỗi thật đã gặp và cách khắc phục (tối thiểu 5 lỗi)
@@ -78,12 +86,14 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 > Ghi lại tối thiểu 5 lỗi thực tế phát sinh trong quá trình dựng hệ thống (kèm nguyên nhân gốc và cách xử lý) khi chạy CP1–CP7.
 
 1. **[Mẫu ghi nhận P4 - kiểm chứng thiết kế]** *Rủi ro mô hình trả câu rỗng khi `max_tokens` nhỏ hoặc dùng hết cho reasoning ẩn*: Đã đặt mặc định `LLM_MAX_TOKENS=4096` và bổ sung cơ chế tự nhắc tổng hợp 1 lần trong `AgentService._finalize_result`. _(Bổ sung các lỗi thực tế khi ghép chạy 22 container ở CP5–CP7)_.
-2. `[CẦN ĐIỀN LỖI THỰC TẾ 2]`
-3. `[CẦN ĐIỀN LỖI THỰC TẾ 3]`
-4. `[CẦN ĐIỀN LỖI THỰC TẾ 4]`
-5. `[CẦN ĐIỀN LỖI THỰC TẾ 5]`
+2. Docker SDK 7.1.0 không hỗ trợ dùng trực tiếp DockerClient trong `with`. Healthcheck báo TypeError. Dùng `contextlib.closing` để thu hồi kết nối.
+3. Bài thử ngủ quá hạn ban đầu trả HTTP 503. Runner chuyển sang kiểm tra trạng thái theo đồng hồ monotonic, dừng container sau 10 giây và dọn trong `finally`.
+4. FastMCP trả JSON dạng văn bản khi tool khai báo kiểu trả về `dict`. Đổi sang `dict[str, Any]` để SDK sinh `structuredContent` cho research-agent.
+5. Bài kiểm thử acceptance giả lập đọc nhầm Postgres Docker đang chạy nên đếm được 0 dòng sau thao tác ghi giả lập. Test đã dùng bộ đếm từ kho dữ liệu giả lập. Script acceptance thật vẫn đối chiếu SQL.
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
+
+- P3 chưa kiểm tra tổng hợp A2A với nhà cung cấp thật do thiếu `LLM_API_KEY`, và chưa có pipeline P2 để kiểm tra Gold/lineage trực tiếp. Máy Windows dùng `runc`. Bước duyệt diễn ra tại Agent API. Endpoint `/tools/call` chặn ghi trực tiếp, còn MCP actions theo đặc tả vẫn chấp nhận JWT analyst/admin hợp lệ khi gọi riêng.
 
 - `[CẦN ĐIỀN TRUNG THỰC SAU KHI CHẠY CP7: vd. gVisor trên Windows/macOS dùng runc cứng hóa, thử tải/chaos chưa chạy hoặc kết quả cụ thể]`
 

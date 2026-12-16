@@ -320,8 +320,10 @@ def _make_handler(state: _MockSystemState):
     return Handler
 
 
-def test_acceptance_runner_all_10_cases_against_mock_server(tmp_path: Path) -> None:
+def test_acceptance_runner_all_10_cases_against_mock_server(tmp_path: Path, monkeypatch) -> None:
     state = _MockSystemState()
+    # Keep this mock backend's row count independent of any live Compose project.
+    monkeypatch.setattr(run_acceptance, "count_credit_requests_sql", lambda *_: len(state.credit_requests))
     server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(state))
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)

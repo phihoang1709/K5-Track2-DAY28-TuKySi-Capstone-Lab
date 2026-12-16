@@ -1,4 +1,4 @@
-# Capstone Day 28 — CP1 core: postgres, minio, qdrant, vllm-embedding, litellm
+# Capstone Day 28 — Core + Gateway/Tools
 # Cổng chỉ bind 127.0.0.1 (dải 28101-28116). Bí mật đọc từ .env / .llm.env (gitignored).
 name: vin-day28
 
@@ -7,6 +7,21 @@ networks:
   models:
     internal: true   # vllm-embedding không có đường ra Internet, chỉ LiteLLM vào được
   agents-net:
+  sandbox-net:
+    internal: true
+
+x-tools: &tools
+  build: ./services/gateway
+  mem_limit: 384m
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [core-net, agents-net]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ['PORT']+'/health',timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 10
 
 volumes:
   pgdata:
@@ -124,7 +139,6 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
       STORE_MODEL_IN_DB: "True"
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@postgres:5432/litellm
-      QDRANT_API_KEY: ${QDRANT_API_KEY}   # dùng sau cho MCP knowledge qua alias embed (CP3+)
     volumes:
       - ./infra/litellm/config.yaml:/config/config.yaml:ro
     ports:
@@ -141,3 +155,54 @@ services:
       timeout: 10s
       retries: 20
       start_period: 30s
+
+  mcp-data:
+    <<: *tools
+    environment:
+      SERVICE: mcp-data
+      PORT: "28112"
+      JWT_SECRET: ${JWT_SECRET}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      PIPELINE_URL: ${PIPELINE_URL:-http://pipeline:28116}
+    ports: ["127.0.0.1:28112:28112"]
+
+  mcp-knowledge:
+    <<: *tools
+    environment:
+      SERVICE: mcp-knowledge
+      PORT: "28113"
+      JWT_SECRET: ${JWT_SECRET}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_KNOWLEDGE_KEY: ${LITELLM_KNOWLEDGE_KEY:-}
+    ports: ["127.0.0.1:28113:28113"]
+
+  mcp-actions:
+    <<: *tools
+    environment:
+      SERVICE: mcp-actions
+      PORT: "28114"
+      JWT_SECRET: ${JWT_SECRET}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports: ["127.0.0.1:28114:28114"]
+
+  research-agent:
+    <<: *tools
+    networks: [agents-net]
+    environment:
+      SERVICE: research-agent
+      PORT: "28111"
+      JWT_SECRET: ${JWT_SECRET}
+      A2A_TOKEN: ${A2A_TOKEN}
+      LITELLM_RESEARCH_KEY: ${LITELLM_RESEARCH_KEY:-}
+    ports: ["127.0.0.1:28111:28111"]
+
+  sandbox-runner:
+    <<: *tools
+    build: ./services/sandbox-runner
+    networks: [agents-net, sandbox-net]
+    environment:
+      PORT: "28110"
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

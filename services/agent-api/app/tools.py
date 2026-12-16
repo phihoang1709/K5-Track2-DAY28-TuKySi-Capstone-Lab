@@ -308,6 +308,9 @@ class GatewayToolClient:
         if not is_tool_allowed(claims.role, short):
             record_tool_denied(short, claims.role)
             raise ToolPermissionError(f"Role '{claims.role}' cannot invoke '{short}'")
+        if short == "create_credit_request":
+            record_tool_denied(short, claims.role)
+            raise ToolPermissionError("Credit requests require approval through /chat/resume")
 
         try:
             if short in MCP_TOOL_NAMES:

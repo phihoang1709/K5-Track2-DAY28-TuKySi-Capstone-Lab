@@ -29,7 +29,10 @@ def main() -> None:
         from huggingface_hub import snapshot_download
 
     os.makedirs(DEST, exist_ok=True)
-    snapshot_download(repo_id=MODEL, local_dir=DEST)
+    # vLLM uses safetensors. Skip the extra ONNX, OpenVINO and PyTorch copies.
+    snapshot_download(repo_id=MODEL, local_dir=DEST, allow_patterns=[
+        "model.safetensors", "*.json", "sentencepiece.bpe.model",
+    ])
     assert os.path.exists(os.path.join(DEST, "config.json")), "tai model khong du"
     print(f"OK: model tai {DEST}")
 
