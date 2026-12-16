@@ -103,5 +103,5 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
 |---|---|---|---|
 | P1 · Platform + Observability | Trùm hạ tầng | Compose, mạng, volume, `make up`, Prometheus/SLO, Grafana, Langfuse | `[git log CP7]` |
 | P2 · Data / Lakehouse | Trùm dữ liệu | Postgres CRM/ERP, seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | `[git log CP7]` |
-| P3 · Gateway / Tools | Trùm quyền + công cụ | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | `[git log CP7]` |
+| P3 · Chu Quang Linh (MSSV 2A202603809) | Gateway / Tools | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | `[git log CP7]` |
 | P4 · Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | `[git log CP7]` |
