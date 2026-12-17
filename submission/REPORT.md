@@ -11,7 +11,7 @@ Hệ thống trợ lý dữ liệu nội bộ (`vin-day28`) được tổ chức
 - **Mặt phẳng Hạ tầng & Quan sát (P1)**: Docker Compose, network isolation, healthcheck, Prometheus, SLO alerts, Grafana (`>= 12` panels), Langfuse (`+ClickHouse, Redis`).
 
 ### Khác biệt thiết kế và quy ước nhóm
-- **Định nghĩa `confirmed_total_vnd`**: _(Nhóm thống nhất và điền định nghĩa chính xác giữa `confirmed` hay `confirmed + paid` sau khi ghép nhánh P2)_.
+- **Định nghĩa `confirmed_total_vnd`**: tổng `amount_vnd` của đơn có trạng thái `confirmed` hoặc `paid`. Đơn `paid` là đơn đã xác nhận và đã trả tiền nên phải tính; `draft` không tính. Các định nghĩa khác ở [docs/INTEGRATION-P2.md](../docs/INTEGRATION-P2.md).
 - **Kiến trúc `agent-api`**: Hỗ trợ `create_agent` của LangChain kèm fallback tương thích `create_react_agent`; gắn `traceparent` (W3C) và `x-langfuse-session-id` vào request LiteLLM để phục vụ nối trace.
 
 ## 2. Môi trường chạy thật
@@ -45,10 +45,12 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 
 ## 5. Bằng chứng dữ liệu (CDC, Replay, Delete, Contract, Lineage)
 
-- **Replay không trùng**: `[CẦN ĐIỀN BẰNG CHỨNG CP3/CP7 từ evidence/]`
-- **Delete nguồn biến mất ở Silver/Gold**: `[CẦN ĐIỀN BẰNG CHỨNG CP3/CP7]`
-- **Contract fail (422) chặn publish & quarantine -> sửa nguồn công bố lại**: `[CẦN ĐIỀN BẰNG CHỨNG CP3/CP7]`
-- **OpenLineage (`lineage/`)**: `[CẦN ĐIỀN BẰNG CHỨNG CP3/CP7]`
+Nguồn: [evidence/cp2-cp3-data.txt](../evidence/cp2-cp3-data.txt), chạy bằng `make verify-data` trên hệ dựng từ máy trống (chỉ gồm các service của CP1 đến CP3), máy Linux x86_64 trên cloud, 2 vCPU, 8 GB RAM. Chạy hai bộ dữ liệu, seed 28 và [seed 2027](../evidence/cp2-cp3-data-seed-2027.txt), đều đạt 26/26. Cần chạy lại tại CP7 khi đủ 22 container.
+
+- **Replay không trùng**: vị trí đã đọc trong Kafka được ghi cùng một commit Delta với dữ liệu, nên hai thứ không lệch nhau. Chạy lại cả 5 bước hai lần, số dòng và phiên bản mọi bảng giữ nguyên (`test_cp3_4`).
+- **Delete nguồn biến mất ở Silver/Gold**: thêm khách cùng hai đơn, chờ lên Gold, xóa ở Postgres, khách biến mất khỏi Gold và `/facts/{id}` trả 404 (`test_cp3_3`).
+- **Contract fail (422) chặn publish & quarantine -> sửa nguồn công bố lại**: đặt hạn mức 900 triệu cho một khách sme. `contract_check` đỏ sau đúng 1 lần chạy, `silver_to_gold` và `publish` ở trạng thái `upstream_failed`, `/publication` không đổi. Sửa lại nguồn thì lượt sau công bố phiên bản mới (`test_cp3_2`).
+- **OpenLineage (`lineage/`)**: mỗi bước ghi START và COMPLETE kèm số dòng, hoặc FAIL kèm lỗi. Số dòng của bước Gold khớp số khách trong Postgres (`test_lineage_du_start_complete_va_so_dong`).
 
 ## 6. An toàn và phân quyền
 
@@ -78,9 +80,9 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 > Ghi lại tối thiểu 5 lỗi thực tế phát sinh trong quá trình dựng hệ thống (kèm nguyên nhân gốc và cách xử lý) khi chạy CP1–CP7.
 
 1. **[Mẫu ghi nhận P4 - kiểm chứng thiết kế]** *Rủi ro mô hình trả câu rỗng khi `max_tokens` nhỏ hoặc dùng hết cho reasoning ẩn*: Đã đặt mặc định `LLM_MAX_TOKENS=4096` và bổ sung cơ chế tự nhắc tổng hợp 1 lần trong `AgentService._finalize_result`. _(Bổ sung các lỗi thực tế khi ghép chạy 22 container ở CP5–CP7)_.
-2. `[CẦN ĐIỀN LỖI THỰC TẾ 2]`
-3. `[CẦN ĐIỀN LỖI THỰC TẾ 3]`
-4. `[CẦN ĐIỀN LỖI THỰC TẾ 4]`
+2. **[P2]** *`make up` lần hai hỏng với `AttributeError: 'str' object has no attribute 'get'`*: LiteLLM `/key/list` mặc định chỉ trả mã băm của khóa, script lại đọc như đối tượng. Lần đầu không lộ vì danh sách còn trống. Sửa: gọi với `return_full_object=true`.
+3. **[P2]** *DAG lỗi `The key 'run_id' in args is a part of kwargs and therefore reserved`*: `run_id` là tên Airflow dành riêng và tự điền, không được truyền trong `op_args`. Sửa: chỉ truyền tên bước.
+4. **[P2]** *Bộ tự kiểm báo dư 1 dòng ở Bronze*: dòng dư là một thay đổi hợp lệ tới trễ. Hàm chờ chỉ hỏi bước bronze, có lúc hỏi trước khi Debezium kịp chuyển tin sang Kafka. Sửa: chỉ coi là yên khi Gold đã khớp với nguồn.
 5. `[CẦN ĐIỀN LỖI THỰC TẾ 5]`
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
@@ -92,6 +94,6 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 | Thành viên | Vai trò phụ trách | Phạm vi đóng góp chính | Số commit / PR |
 |---|---|---|---|
 | P1 · Platform + Observability | Trùm hạ tầng | Compose, mạng, volume, `make up`, Prometheus/SLO, Grafana, Langfuse | `[git log CP7]` |
-| P2 · Data / Lakehouse | Trùm dữ liệu | Postgres CRM/ERP, seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | `[git log CP7]` |
+| Trương Thị Thu Hà (P2 · Data / Lakehouse) | Trùm dữ liệu | Seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | `[git log CP7]` |
 | P3 · Gateway / Tools | Trùm quyền + công cụ | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | `[git log CP7]` |
 | P4 · Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | `[git log CP7]` |

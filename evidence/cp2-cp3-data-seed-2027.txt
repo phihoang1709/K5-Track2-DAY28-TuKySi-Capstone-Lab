@@ -1,0 +1,51 @@
+CP2 + CP3 dữ liệu — tự kiểm lúc 2026-12-17 10:22:29 +0700, Linux x86_64
+SERVICE             STATUS
+airflow             Up 2 minutes (healthy)
+airflow-init        Exited (0) 4 seconds ago
+airflow-scheduler   Up About a minute (healthy)
+connect             Up 3 minutes (healthy)
+kafka               Up 3 minutes (healthy)
+litellm             Up About a minute (healthy)
+minio               Up 3 minutes (healthy)
+minio-init          Exited (0) 17 seconds ago
+pipeline            Up 13 seconds (healthy)
+postgres            Up 3 minutes (healthy)
+qdrant              Up 3 minutes
+register-cdc        Exited (0) 13 seconds ago
+vllm-embedding      Up 3 minutes (healthy)
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: ./tests/p2
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 26 items
+
+tests/p2/test_p2.py::test_cung_seed_cung_tung_byte PASSED                [  3%]
+tests/p2/test_p2.py::test_du_lieu_dung_quy_mo_va_luat[28] PASSED         [  7%]
+tests/p2/test_p2.py::test_du_lieu_dung_quy_mo_va_luat[1] PASSED          [ 11%]
+tests/p2/test_p2.py::test_du_lieu_dung_quy_mo_va_luat[2027] PASSED       [ 15%]
+tests/p2/test_p2.py::test_tai_lieu_du_noi_dung_bat_buoc PASSED           [ 19%]
+tests/p2/test_p2.py::test_debezium_dang_chay PASSED                      [ 23%]
+tests/p2/test_p2.py::test_vai_tro_postgres_toi_thieu_quyen PASSED        [ 26%]
+tests/p2/test_p2.py::test_gold_khop_sql_doc_lap PASSED                   [ 30%]
+tests/p2/test_p2.py::test_tong_theo_vung_khop_tung_khach PASSED          [ 34%]
+tests/p2/test_p2.py::test_danh_sach_account_facts_khop_tung_khach PASSED [ 38%]
+tests/p2/test_p2.py::test_cp3_1_sua_nguon_thi_gold_tang_phien_ban PASSED [ 42%]
+tests/p2/test_p2.py::test_cp3_2_vuot_tran_thi_gold_dung_yen_sua_xong_thi_chay_lai PASSED [ 46%]
+tests/p2/test_p2.py::test_cp3_3_them_roi_xoa_khach PASSED                [ 50%]
+tests/p2/test_p2.py::test_cp3_4_chay_lai_khong_trung_dong PASSED         [ 53%]
+tests/p2/test_p2.py::test_hong_giua_chung_thi_luot_sau_lam_not PASSED    [ 57%]
+tests/p2/test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[mã sai dạng] PASSED [ 61%]
+tests/p2/test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[op lạ] PASSED [ 65%]
+tests/p2/test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[không phải JSON] PASSED [ 69%]
+tests/p2/test_p2.py::test_khong_co_token_thi_401 PASSED                  [ 73%]
+tests/p2/test_p2.py::test_khoi_dong_lai_van_nho PASSED                   [ 76%]
+tests/p2/test_p2.py::test_lineage_du_start_complete_va_so_dong PASSED    [ 80%]
+tests/p2/test_p2.py::test_cp3_5_tim_theo_nghia_ra_dung_tai_lieu_tin_dung PASSED [ 84%]
+tests/p2/test_p2.py::test_loc_vai_tro_ngay_trong_truy_van PASSED         [ 88%]
+tests/p2/test_p2.py::test_qdrant_can_khoa PASSED                         [ 92%]
+tests/p2/test_p2.py::test_them_va_go_tai_lieu PASSED                     [ 96%]
+tests/p2/test_p2.py::test_airflow_hai_dag_khong_loi PASSED               [100%]
+
+======================== 26 passed in 709.66s (0:11:49) ========================

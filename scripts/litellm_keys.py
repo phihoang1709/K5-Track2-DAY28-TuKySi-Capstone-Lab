@@ -1,6 +1,7 @@
-"""Tao virtual key LiteLLM co ngan sach (agent 1.0 USD, research 0.5 USD) — idempotent.
+"""Tao virtual key LiteLLM co ngan sach (agent 1.0 USD, research 0.5 USD, pipeline 0.1 USD) — idempotent.
 
 Key alias da ton tai thi dung lai; key moi duoc luu vao .env (gitignored).
+Rieng key `pipeline` co gia tri dinh truoc trong .env: container pipeline can no ngay luc khoi dong.
 """
 import json
 import os
@@ -20,6 +21,7 @@ KEYS = [
     # (alias, max_budget USD, models duoc dung)
     ("agent", 1.0, ["llm", "embed"]),
     ("research", 0.5, ["llm"]),
+    ("pipeline", 0.1, ["embed"]),
 ]
 
 
@@ -39,20 +41,22 @@ def call(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
 
 def main() -> None:
     cur = _parse(_read(ENV_FILE))
-    _, existing = call("GET", "/key/list")
-    aliases = {k.get("key_alias"): k.get("token") or k.get("key")
-               for k in existing.get("keys", [])}
+    _, existing = call("GET", "/key/list?return_full_object=true")     # mac dinh chi tra ma bam, khong co alias
+    aliases = {k["key_alias"] for k in existing["keys"]}
     changed = False
     for alias, budget, models in KEYS:
-        if alias in aliases and cur.get(f"LITELLM_{alias.upper()}_KEY"):
+        env_name = "PIPELINE_LITELLM_KEY" if alias == "pipeline" else f"LITELLM_{alias.upper()}_KEY"
+        if alias in aliases and cur.get(env_name):
             print(f"OK: key '{alias}' da ton tai")
             continue
-        code, resp = call("POST", "/key/generate", {
-            "key_alias": alias, "max_budget": budget, "models": models,
-        })
+        body = {"key_alias": alias, "max_budget": budget, "models": models}
+        if alias == "pipeline":
+            body["key"] = f"sk-{cur[env_name]}"
+        code, resp = call("POST", "/key/generate", body)
         assert code == 200, f"tao key {alias} that bai: {code} {resp}"
-        cur[f"LITELLM_{alias.upper()}_KEY"] = resp["key"]
-        changed = True
+        if alias != "pipeline":
+            cur[env_name] = resp["key"]
+            changed = True
         print(f"OK: tao key '{alias}' (ngan sach {budget} USD, models {models})")
     if changed:
         lines = [f"{k}={cur[k]}" for k in sorted(cur)]

@@ -1,0 +1,49 @@
+# Hợp đồng dữ liệu tầng Silver, viết theo khung ODCS.
+# Mỗi "violations" là câu SQL DuckDB tìm các dòng VI PHẠM. Không có dòng nào = đạt.
+apiVersion: v3.0.2
+kind: DataContract
+id: day28-silver
+version: 1.0.0
+status: active
+description: {purpose: "Điều kiện Silver phải đạt trước khi được tính Gold và công bố"}
+
+schema:
+  - name: accounts
+    quality:
+      - {name: accounts_khong_rong, violations: "SELECT 'bảng rỗng' AS loi WHERE NOT EXISTS (FROM accounts)"}
+      - {name: accounts_ma_duy_nhat, violations: "SELECT id, count(*) AS n FROM accounts GROUP BY id HAVING n > 1"}
+      - {name: accounts_ten_khong_rong, violations: "FROM accounts WHERE trim(coalesce(display_name, '')) = ''"}
+      - {name: accounts_vung_khong_rong, violations: "FROM accounts WHERE trim(coalesce(region, '')) = ''"}
+      - {name: accounts_phan_khuc_hop_le, violations: "FROM accounts WHERE segment IS NULL OR segment NOT IN ('sme', 'mid', 'enterprise')"}
+      - {name: accounts_trang_thai_hop_le, violations: "FROM accounts WHERE status IS NULL OR status NOT IN ('active', 'paused', 'pending')"}
+      - {name: accounts_han_muc_khong_am, violations: "FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"}
+      - name: accounts_tran_han_muc_theo_phan_khuc
+        violations: >
+          FROM accounts WHERE credit_vnd >
+          CASE segment WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 END
+
+  - name: orders
+    uses: [accounts]
+    quality:
+      - {name: orders_khong_rong, violations: "SELECT 'bảng rỗng' AS loi WHERE NOT EXISTS (FROM orders)"}
+      - {name: orders_ma_duy_nhat, violations: "SELECT id, count(*) AS n FROM orders GROUP BY id HAVING n > 1"}
+      - {name: orders_so_tien_khong_am, violations: "FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0"}
+      - {name: orders_trang_thai_hop_le, violations: "FROM orders WHERE status IS NULL OR status NOT IN ('draft', 'confirmed', 'paid')"}
+      - {name: orders_khach_ton_tai, violations: "FROM orders WHERE account_id IS NULL OR account_id NOT IN (SELECT id FROM accounts)"}
+
+  - name: credit_requests
+    uses: [accounts]
+    quality:
+      - {name: requests_ma_duy_nhat, violations: "SELECT id, count(*) AS n FROM credit_requests GROUP BY id HAVING n > 1"}
+      - {name: requests_so_tien_duong, violations: "FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"}
+      - {name: requests_ly_do_khong_rong, violations: "FROM credit_requests WHERE trim(coalesce(reason, '')) = ''"}
+      - {name: requests_trang_thai_hop_le, violations: "FROM credit_requests WHERE status IS NULL OR status NOT IN ('submitted', 'approved', 'rejected')"}
+      - {name: requests_khach_ton_tai, violations: "FROM credit_requests WHERE account_id IS NULL OR account_id NOT IN (SELECT id FROM accounts)"}
+
+  - name: documents
+    quality:
+      - {name: documents_khong_rong, violations: "SELECT 'bảng rỗng' AS loi WHERE NOT EXISTS (FROM documents)"}
+      - {name: documents_ma_dung_dang, violations: "SELECT doc_id FROM documents WHERE NOT regexp_full_match(doc_id, 'DOC-[A-Z]+-[0-9]{2,}')"}
+      - {name: documents_du_noi_dung, violations: "SELECT doc_id FROM documents WHERE trim(coalesce(title, '')) = '' OR trim(coalesce(content, '')) = ''"}
+      - {name: documents_min_role_hop_le, violations: "SELECT doc_id, min_role FROM documents WHERE min_role IS NULL OR min_role NOT IN ('viewer', 'analyst', 'admin')"}
+      - {name: documents_nhom_hop_le, violations: "SELECT doc_id, category FROM documents WHERE category IS NULL OR category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')"}

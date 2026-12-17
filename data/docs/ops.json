@@ -1,0 +1,44 @@
+[
+ {
+  "id": "DOC-OPS-01",
+  "title": "Gửi lại yêu cầu và chống ghi trùng",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Mỗi yêu cầu nâng hạn mức có một khóa chống trùng (idempotency key) suy ra từ nội dung yêu cầu. Gửi lại đúng yêu cầu cũ thì hệ thống trả về mã đã có và không tạo thêm bản ghi."
+ },
+ {
+  "id": "DOC-OPS-02",
+  "title": "Báo sự cố hệ thống",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Khi hệ thống không phản hồi, nhân viên báo bộ phận hỗ trợ qua số máy lẻ 1900 nội bộ. Sự cố mức cao được xử lý trong 1 giờ, mức thường trong 1 ngày làm việc."
+ },
+ {
+  "id": "DOC-OPS-03",
+  "title": "Giờ làm việc và thời gian phản hồi",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Phòng tín dụng làm việc từ 8 giờ đến 17 giờ 30, thứ Hai đến thứ Sáu. Yêu cầu gửi sau 16 giờ được xử lý vào ngày làm việc kế tiếp."
+ },
+ {
+  "id": "DOC-OPS-04",
+  "title": "Cam kết chất lượng của trợ lý AI",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Trợ lý AI cam kết 99% lượt hỏi được xử lý thành công và 95% lượt hỏi được trả lời trong vòng 20 giây."
+ },
+ {
+  "id": "DOC-OPS-05",
+  "title": "Quy trình khi pipeline dừng chạy",
+  "category": "ops",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Nếu 15 phút không có lượt chạy nào thành công, kiểm tra Airflow trước, rồi đến Debezium và Kafka. Không xóa Kafka khi chưa sao lưu Bronze."
+ },
+ {
+  "id": "DOC-OPS-06",
+  "title": "Sao lưu và khôi phục",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Cơ sở dữ liệu được sao lưu mỗi đêm lúc 1 giờ. Kho dữ liệu giữ lịch sử phiên bản nên có thể xem lại số liệu cũ mà không cần khôi phục."
+ }
+]
