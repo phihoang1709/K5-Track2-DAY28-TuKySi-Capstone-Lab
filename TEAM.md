@@ -3,6 +3,7 @@
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
 | _(điền)_ | | | | |
+| Đỗ Việt Anh | 2A202603973 | [vietahnn](https://github.com/vietahnn) | Agent | |
 | Trương Thị Thu Hà | 2A202603780 | [TruongThuHa](https://github.com/TruongThuHa) | Data / Lakehouse (P2) | |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
