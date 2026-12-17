@@ -1,0 +1,31 @@
+=== Thu alert CP6: tat pipeline -> bat lai — 2026-12-17 18:24:01 +07:00 ===
+pipeline DA TAT: 18:24:02
+t+1phut: ScrapeDown=pending
+t+2phut: ScrapeDown=firing
+t+3phut: ScrapeDown=firing
+t+4phut: ScrapeDown=firing
+t+5phut: ScrapeDown=firing
+t+6phut: ScrapeDown=firing
+t+7phut: ScrapeDown=firing
+t+8phut: ScrapeDown=firing
+t+9phut: ScrapeDown=firing
+t+10phut: ScrapeDown=firing
+t+11phut: ScrapeDown=firing
+t+12phut: ScrapeDown=firing
+KET QUA 1: chua du ca hai alert
+pipeline DA BAT LAI: 18:36:05
+t+1phut: 
+KET QUA 2 (sau khi bat lai): 
+=== Tai kich ban PipelineStalled: tat airflow-scheduler (pipeline API con song, gauge dung yen) — 18:37:49 ===
+airflow-scheduler DA TAT: 18:37:51
+t+1phut: 
+t+2phut: 
+t+3phut: 
+t+4phut: 
+t+5phut: PipelineStalled=pending
+t+6phut: PipelineStalled=pending
+t+7phut: PipelineStalled=firing
+KET QUA 3: PipelineStalled chuyen firing (pipeline con song nhung khong co buoc nao chay OK > 5 phut)
+airflow-scheduler DA BAT LAI: 18:45:00
+h_phuc t+1phut: 
+KET QUA 4 (sau khi bat lai): 

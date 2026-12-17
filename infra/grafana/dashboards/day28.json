@@ -1,0 +1,85 @@
+{
+  "title": "Day28 · Trợ lý dữ liệu nội bộ",
+  "uid": "day28-overview",
+  "schemaVersion": 41,
+  "editable": false,
+  "time": { "from": "now-3h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "title": "Target up (10/10 mong đợi)", "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }] } }
+    },
+    {
+      "id": 2, "title": "Lượt chat theo kết quả", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (outcome) (rate(day28_agent_chats_total[5m]))", "legendFormat": "{{outcome}}" }]
+    },
+    {
+      "id": 3, "title": "Độ trễ chat p95 (giây)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[10m])))" }]
+    },
+    {
+      "id": 4, "title": "Tool call đã chạy (theo tool)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "sum by (tool) (rate(day28_agent_tool_calls_total[5m]))", "legendFormat": "{{tool}}" }]
+    },
+    {
+      "id": 5, "title": "Tool call bị từ chối (RBAC lớp 1)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "sum by (tool, role) (increase(day28_agent_tool_denied_total[1h]))", "legendFormat": "{{tool}} / {{role}}" }]
+    },
+    {
+      "id": 6, "title": "LiteLLM: request/giây và chi phí (USD/giây)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        { "refId": "A", "expr": "sum by (route, status_code) (rate(litellm_proxy_total_requests_metric_total[5m]))", "legendFormat": "{{route}} {{status_code}}" },
+        { "refId": "B", "expr": "sum by (requested_model) (rate(litellm_spend_metric_total[5m]))", "legendFormat": "spend {{requested_model}}" }
+      ]
+    },
+    {
+      "id": 7, "title": "Pipeline: lượt chạy theo bước", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "targets": [{ "refId": "A", "expr": "sum by (step, outcome) (rate(day28_pipeline_steps_total[5m]))", "legendFormat": "{{step}} {{outcome}}" }]
+    },
+    {
+      "id": 8, "title": "Giây từ lần chạy OK gần nhất (mỗi bước)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "targets": [{ "refId": "A", "expr": "time() - day28_pipeline_last_ok_timestamp_seconds", "legendFormat": "{{step}}", "thresholds": { "mode": "absolute", "steps": [{ "color": "green" }, { "color": "red", "value": 300 }] } }]
+    },
+    {
+      "id": 9, "title": "gold_version", "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "targets": [{ "refId": "A", "expr": "day28_pipeline_gold_version" }]
+    },
+    {
+      "id": 10, "title": "CDC delay: nguồn đổi → Gold công bố (giây)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 24 },
+      "targets": [{ "refId": "A", "expr": "day28_pipeline_cdc_delay_seconds" }]
+    },
+    {
+      "id": 11, "title": "MCP calls (theo tool, vai trò)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 24 },
+      "targets": [{ "refId": "A", "expr": "sum by (tool, role, outcome) (rate(day28_mcp_calls_total[5m]))", "legendFormat": "{{tool}} / {{role}} {{outcome}}" }]
+    },
+    {
+      "id": 12, "title": "Sandbox: số lần chạy theo kết quả", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 24 },
+      "targets": [{ "refId": "A", "expr": "sum by (outcome) (rate(day28_sandbox_runs_total[5m]))", "legendFormat": "{{outcome}}" }]
+    },
+    {
+      "id": 13, "title": "Alert đang bật (Prometheus)", "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 32 },
+      "targets": [{ "refId": "A", "expr": "ALERTS{alertstate=\"firing\"}", "legendFormat": "{{alertname}}" }],
+      "fieldConfig": { "defaults": { "noValue": "không có alert", "mappings": [{ "type": "value", "options": { "1": { "text": "FIRING", "color": "red" } } }] } }
+    },
+    {
+      "id": 14, "title": "Scrape duration (giây)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 32 },
+      "targets": [{ "refId": "A", "expr": "scrape_duration_seconds", "legendFormat": "{{job}}" }]
+    }
+  ]
+}

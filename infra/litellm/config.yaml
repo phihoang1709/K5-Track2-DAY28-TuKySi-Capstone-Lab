@@ -18,7 +18,8 @@ model_list:
 
 litellm_settings:
   drop_params: true
-  success_callback: ["prometheus"]   # bat /metrics (litellm_*), auth mac dinh can key
+  success_callback: ["prometheus"]   # bat /metrics (litellm_*)
+  require_auth_for_metrics_endpoint: false   # tu v1.85 mac dinh can key; Prometheus khong doc duoc .env -> mo cho scrape noi bo
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

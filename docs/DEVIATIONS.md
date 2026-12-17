@@ -22,3 +22,16 @@
 
 - **Lý do**: ngoài đăng ký connector, bước này còn nạp dữ liệu mẫu và chờ snapshot vào đủ Kafka, nên cần Python và `psycopg`. Nhờ vậy `pipeline` chỉ khởi động khi nguồn đã đủ dòng.
 - Kiểm chứng: `register-cdc` thoát mã 0, connector `RUNNING` — xem `evidence/cp2-cp3-data.txt`.
+
+## Quan sát (CP6): target thứ 10 của Prometheus là Grafana, không phải Qdrant/MinIO
+
+- **Lý do**: config Prometheus không đọc được biến môi trường từ `.env`, trong khi `/metrics` của Qdrant và MinIO yêu cầu API key. Ghim key vào `infra/prometheus/prometheus.yml` = lộ bí mật trong repo công khai (trừ điểm nặng). Grafana expose `/metrics` không cần xác thực nên được chọn làm target thứ 10.
+- Bộ 10 target: prometheus (self), agent-api, litellm, pipeline, mcp-data, mcp-knowledge, mcp-actions, research-agent, sandbox-runner, grafana.
+
+## Langfuse: tự tạo tổ chức/project/key khi khởi động (`LANGFUSE_INIT_*`)
+
+- **Lý do**: rubric E cần trace thật từ `agent-api`, nhưng cách thường yêu cầu vào UI tạo project rồi copy key về `.env` thủ công — dễ quên khi dựng từ máy trống. Compose nạp `LANGFUSE_INIT_PROJECT_PUBLIC_KEY/SECRET_KEY` (sinh bởi `scripts/init_env.py`, tiền tố `pk-lf-`/`sk-lf-`), langfuse-web tự khởi tạo org/project/user, và `agent-api` dùng ngay cặp key đó; không còn bước thủ công.
+
+## mem_limit thấp hơn bảng gợi ý cho ClickHouse/Langfuse
+
+- **Lý do**: `docs/SERVICES.md` ghi ClickHouse 3 GiB "(có thể giảm)", langfuse-web 3 GiB, worker 1,5 GiB. Lab chỉ có trace của một nhóm nên đặt 2 GiB / 2 GiB / 1 GiB để vừa Docker Desktop 12 GiB RAM. Đổi lại nếu ghi trace số lượng lớn, tăng các giá trị này trong `compose.yml`.

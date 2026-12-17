@@ -1,4 +1,4 @@
-.PHONY: init models up stop down status verify verify-p3 verify-data
+.PHONY: init models up stop down status verify verify-p3 verify-data verify-obs test
 
 export PYTHONUTF8 := 1
 
@@ -35,3 +35,9 @@ verify-p3:
 
 verify-data:
 	python scripts/verify_data.py
+
+verify-obs:
+	python scripts/verify_observability.py
+
+test:
+	python tests/run_acceptance.py --evidence-dir evidence

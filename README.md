@@ -2,7 +2,7 @@
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
 
-> Nhánh P3 đã tích hợp Core, Gateway/Tools và sandbox. Xem [hướng dẫn chạy, kiểm thử và kết nối P3](docs/INTEGRATION-P3.md). Trong tài liệu 7 chặng, phần này thuộc CP4 và một phần CP5.
+> Toàn bộ 7 chặng đã tích hợp trên `main`: Core (CP1), Dữ liệu/Lakehouse (CP2–CP3), Gateway/Tools/Sandbox/A2A (CP4), Agent (CP5) và Quan sát — Prometheus, Grafana, Langfuse (CP6). Chạy `make up && make test`. Chi tiết ghép nối: [P2](docs/INTEGRATION-P2.md) · [P3](docs/INTEGRATION-P3.md) · [P4](docs/INTEGRATION-P4.md).
 
 ## Bài toán
 

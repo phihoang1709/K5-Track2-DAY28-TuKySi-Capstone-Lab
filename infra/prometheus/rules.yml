@@ -1,0 +1,29 @@
+# SLO alert cho CP6. Ngưỡng chọn để KHÔNG báo sai khi hệ nhàn rỗi:
+# pipeline DAG chạy mỗi phút nên last_ok luôn tươi khi khỏe; 300s + for 2m
+# chỉ bật khi pipeline thật sự ngừng (Rubric E: "SLO đúng, không báo sai khi nhàn rỗi").
+groups:
+  - name: day28-slo
+    rules:
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} không scrape được hơn 1 phút"
+
+      - alert: PipelineStalled
+        expr: time() - min(day28_pipeline_last_ok_timestamp_seconds) > 300
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pipeline không có bước nào chạy OK trong hơn 5 phút"
+
+      - alert: ChatLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[10m]))) > 45
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 độ trễ lượt chat > 45s trong 10 phút liên tục"

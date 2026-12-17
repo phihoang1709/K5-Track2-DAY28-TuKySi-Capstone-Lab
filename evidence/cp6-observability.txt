@@ -1,0 +1,11 @@
+=== CP6 tu kiem — 2026-12-17 18:11:37 +07:00 (may: i7-12700H, Docker Desktop WSL2) ===
+PASS: prometheus targets ΓÇö 10/10 up (mong ─æß╗úi 10/10): agent-api, grafana, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, research-agent, sandbox-runner
+PASS: slo rules ΓÇö nap ['ChatLatencyHigh', 'PipelineStalled', 'ScrapeDown']
+INFO: alert dang firing: khong co
+PASS: grafana panels ΓÇö dashboard 'day28-overview' co 14 panels (>= 12)
+PASS: langfuse health ΓÇö GET /api/public/health -> 200
+OK: CP6 Observability 5/5
+tong trace lay duoc: 5
+- trace agent-chat session=analyst:500b6d13-1493-40b1-b3d3-0b85e29845df co 2 span: ['TOOL:get_document', 'CHAT']
+- trace agent-chat session=analyst:6e948f41-0a23-4785-8ca6-62dcf686bf0a co 2 span: ['TOOL:ask_research_agent', 'CHAT']
+- trace agent-chat session=analyst:fd35619e-5a3b-4e20-a793-e4407dabc140 co 2 span: ['TOOL:run_python', 'CHAT']

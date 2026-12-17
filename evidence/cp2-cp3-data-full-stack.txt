@@ -1,0 +1,95 @@
+CP2 + CP3 dß╗» liß╗çu ΓÇö tß╗▒ kiß╗âm l├║c 2026-12-17 19:16:44 +0700, Windows AMD64
+SERVICE             STATUS
+agent-api           Up 53 minutes (healthy)
+airflow             Up 2 hours (healthy)
+airflow-init        Exited (0) 31 minutes ago
+airflow-scheduler   Up 31 minutes (healthy)
+clickhouse          Up About an hour (healthy)
+connect             Up 2 hours (healthy)
+grafana             Up 2 hours (healthy)
+kafka               Up 2 hours (healthy)
+langfuse-web        Up About an hour (healthy)
+langfuse-worker     Up About an hour (healthy)
+litellm             Up About an hour (healthy)
+mcp-actions         Up About an hour (healthy)
+mcp-data            Up About an hour (healthy)
+mcp-knowledge       Up About an hour (healthy)
+minio               Up 2 hours (healthy)
+minio-init          Exited (0) 31 minutes ago
+pipeline            Up 40 minutes (healthy)
+postgres            Up 2 hours (healthy)
+prometheus          Up 2 hours (healthy)
+qdrant              Up 2 hours
+redis               Up 2 hours (healthy)
+register-cdc        Exited (0) 31 minutes ago
+research-agent      Up About an hour (healthy)
+sandbox-runner      Up About an hour (healthy)
+vllm-embedding      Up 2 hours (healthy)
+
+ImportError while loading conftest 'C:\Users\phih5\codeenv\vinai\K5-Track2-DAY28-TuKySi-Capstone-Lab\tests\p2\conftest.py'.
+tests\p2\conftest.py:7: in <module>
+    import httpx
+E   ModuleNotFoundError: No module named 'httpx'. Did you mean: 'http'?
+CP2 + CP3 dß╗» liß╗çu ΓÇö tß╗▒ kiß╗âm l├║c 2026-12-17 19:17:24 +0700, Windows AMD64
+SERVICE             STATUS
+agent-api           Up 54 minutes (healthy)
+airflow             Up 2 hours (healthy)
+airflow-init        Exited (0) 32 minutes ago
+airflow-scheduler   Up 32 minutes (healthy)
+clickhouse          Up About an hour (healthy)
+connect             Up 2 hours (healthy)
+grafana             Up 2 hours (healthy)
+kafka               Up 2 hours (healthy)
+langfuse-web        Up About an hour (healthy)
+langfuse-worker     Up About an hour (healthy)
+litellm             Up About an hour (healthy)
+mcp-actions         Up About an hour (healthy)
+mcp-data            Up About an hour (healthy)
+mcp-knowledge       Up About an hour (healthy)
+minio               Up 2 hours (healthy)
+minio-init          Exited (0) 32 minutes ago
+pipeline            Up 41 minutes (healthy)
+postgres            Up 2 hours (healthy)
+prometheus          Up 2 hours (healthy)
+qdrant              Up 2 hours
+redis               Up 2 hours (healthy)
+register-cdc        Exited (0) 32 minutes ago
+research-agent      Up About an hour (healthy)
+sandbox-runner      Up About an hour (healthy)
+vllm-embedding      Up 2 hours (healthy)
+
+============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\phih5\scoop\apps\python\current\python.exe
+rootdir: C:\Users\phih5\codeenv\vinai\K5-Track2-DAY28-TuKySi-Capstone-Lab\tests\p2
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 26 items
+
+tests\p2\test_p2.py::test_cung_seed_cung_tung_byte PASSED                [  3%]
+tests\p2\test_p2.py::test_du_lieu_dung_quy_mo_va_luat[28] PASSED         [  7%]
+tests\p2\test_p2.py::test_du_lieu_dung_quy_mo_va_luat[1] PASSED          [ 11%]
+tests\p2\test_p2.py::test_du_lieu_dung_quy_mo_va_luat[2027] PASSED       [ 15%]
+tests\p2\test_p2.py::test_tai_lieu_du_noi_dung_bat_buoc PASSED           [ 19%]
+tests\p2\test_p2.py::test_debezium_dang_chay PASSED                      [ 23%]
+tests\p2\test_p2.py::test_vai_tro_postgres_toi_thieu_quyen PASSED        [ 26%]
+tests\p2\test_p2.py::test_gold_khop_sql_doc_lap PASSED                   [ 30%]
+tests\p2\test_p2.py::test_tong_theo_vung_khop_tung_khach PASSED          [ 34%]
+tests\p2\test_p2.py::test_danh_sach_account_facts_khop_tung_khach PASSED [ 38%]
+tests\p2\test_p2.py::test_cp3_1_sua_nguon_thi_gold_tang_phien_ban PASSED [ 42%]
+tests\p2\test_p2.py::test_cp3_2_vuot_tran_thi_gold_dung_yen_sua_xong_thi_chay_lai PASSED [ 46%]
+tests\p2\test_p2.py::test_cp3_3_them_roi_xoa_khach PASSED                [ 50%]
+tests\p2\test_p2.py::test_cp3_4_chay_lai_khong_trung_dong PASSED         [ 53%]
+tests\p2\test_p2.py::test_hong_giua_chung_thi_luot_sau_lam_not PASSED    [ 57%]
+tests\p2\test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[m├ú sai dß║íng] PASSED [ 61%]
+tests\p2\test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[op lß║í] PASSED [ 65%]
+tests\p2\test_p2.py::test_tin_hong_bi_cach_ly_va_khong_vao_bronze[kh├┤ng phß║úi JSON] PASSED [ 69%]
+tests\p2\test_p2.py::test_khong_co_token_thi_401 PASSED                  [ 73%]
+tests\p2\test_p2.py::test_khoi_dong_lai_van_nho PASSED                   [ 76%]
+tests\p2\test_p2.py::test_lineage_du_start_complete_va_so_dong PASSED    [ 80%]
+tests\p2\test_p2.py::test_cp3_5_tim_theo_nghia_ra_dung_tai_lieu_tin_dung PASSED [ 84%]
+tests\p2\test_p2.py::test_loc_vai_tro_ngay_trong_truy_van PASSED         [ 88%]
+tests\p2\test_p2.py::test_qdrant_can_khoa PASSED                         [ 92%]
+tests\p2\test_p2.py::test_them_va_go_tai_lieu PASSED                     [ 96%]
+tests\p2\test_p2.py::test_airflow_hai_dag_khong_loi PASSED               [100%]
+
+======================= 26 passed in 720.86s (0:12:00) ========================

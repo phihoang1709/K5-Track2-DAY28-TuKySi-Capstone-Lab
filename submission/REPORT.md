@@ -18,20 +18,39 @@ Hệ thống trợ lý dữ liệu nội bộ (`vin-day28`) được tổ chức
 
 | Thông số | Giá trị thực đo |
 |---|---|
-| Máy chủ chạy tích hợp | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
-| Hệ điều hành / Kiến trúc CPU | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
-| RAM / CPU cấp cho Docker | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
+| Máy chủ chạy tích hợp | Laptop Dell, Intel Core i7-12700H (14 nhân / 20 luồng), 39,7 GB RAM |
+| Hệ điều hành / Kiến trúc CPU | Windows 11 Pro 64-bit / x86_64, container amd64 qua Docker Desktop WSL2 |
+| RAM / CPU cấp cho Docker | 19,4 GiB RAM / 20 vCPU (Docker Desktop - WSL2, kernel 6.6.87.2-microsoft-standard-WSL2, runtime runc) |
 | Runtime sandbox | P3 đo tại `GET /probe` của runner trên Docker Desktop WSL2, kernel `6.6.87.2-microsoft-standard-WSL2`, runtime `runc`. [Log](../evidence/cp5-p3-sandbox.txt) |
-| Mô hình LLM sử dụng (`LLM_MODEL`) | `[CẦN ĐIỀN SỐ ĐO THẬT TẠI CP7]` |
+| Mô hình LLM sử dụng (`LLM_MODEL`) | `openrouter/anthropic/claude-haiku-4.5` qua alias LiteLLM `llm` |
 
 ## 3. Bảng service và mức tiêu thụ RAM (`docker stats`)
 
-> Chạy `python scripts/collect_report_evidence.py` khi hệ thống đủ 22 container đang hoạt động ổn định và dán bảng kết quả vào đây.
+> Chạy `python scripts/collect_report_evidence.py` khi hệ thống đủ 22 container đang hoạt động ổn định. Bản chụp đầy đủ: [evidence/report-snapshot.md](../evidence/report-snapshot.md) (17/12/2026, hệ đang chạy 22/22 healthy). Tổng RAM thực đo ~11,6 GiB, trong đó `vllm-embedding` là service lớn nhất (4,03 GiB) — đúng dự báo "vllm là service lớn nhất" của đặc tả.
 
 | Container | Trạng thái | CPU % | Mem Usage / Limit | Ghi chú |
 |---|---|---|---|---|
-| `agent-api` | `[CP7]` | `[CP7]` | `[CP7] / 512 MiB` | FastAPI + LangGraph Postgres checkpointer |
-| _(21 container còn lại)_ | `[CP7]` | `[CP7]` | `[CP7]` | Điền đầy đủ từ `docker stats --no-stream` |
+| `agent-api` | healthy | 0,12% | 130,6 MiB / 512 MiB | FastAPI + LangGraph Postgres checkpointer |
+| `airflow` + `airflow-scheduler` | healthy | 0,06–1,6% | 870 / 398 MiB (limit 1,758 GiB mỗi cái) | Webserver + scheduler |
+| `clickhouse` | healthy | 2,92% | 670,5 MiB / 2 GiB | Trace Langfuse |
+| `connect` (Debezium) | healthy | 0,70% | 524 MiB / 1,27 GiB | CDC |
+| `grafana` | healthy | 2,31% | 325,3 MiB / 512 MiB | 14 panel |
+| `kafka` | healthy | 1,01% | 490,8 MiB / 1,172 GiB | KRaft 1 node |
+| `langfuse-web` | healthy | 0,60% | 1018 MiB / 2 GiB | Trace UI |
+| `langfuse-worker` | healthy | 1,51% | 318,3 MiB / 1 GiB | Hàng đợi ingestion |
+| `litellm` | healthy | 0,14% | 1,115 GiB / 2 GiB | Gateway LLM + MCP |
+| `mcp-data` / `mcp-knowledge` / `mcp-actions` | healthy | 0,12–0,13% | 55–58 MiB / 384 MiB mỗi cái | 3 MCP server |
+| `minio` (silo) | healthy | 0,01% | 186,3 MiB / 800 MiB | 3 bucket Delta |
+| `pipeline` | healthy | 0,17% | 104,9 MiB / 2 GiB | Bronze→Gold + serving |
+| `postgres` | healthy | 0,62% | 156,7 MiB / 1 GiB | 5 DB |
+| `prometheus` | healthy | 0,26% | 155,3 MiB / 512 MiB | 10 target |
+| `qdrant` | healthy (healthcheck ngoài) | 0,20% | 160,6 MiB / 1 GiB | 44 tài liệu |
+| `redis` | healthy | 0,54% | 15,8 MiB / 256 MiB | Queue Langfuse |
+| `research-agent` | healthy | 0,18% | 61,8 MiB / 384 MiB | A2A |
+| `sandbox-runner` | healthy | 18,54% | 45,1 MiB / 384 MiB | Docker SDK, runner Python cô lập |
+| `vllm-embedding` | healthy | 0,63% | 4,03 GiB / 5 GiB | Embedding 384 chiều |
+
+Ba one-shot (`minio-init`, `register-cdc`, `airflow-init`) thoát mã 0 trong quá trình `make up`.
 
 ## 4. Kết quả kiểm thử (`make test` 3 lần liên tiếp)
 
@@ -39,13 +58,15 @@ Bộ test tự động: [tests/run_acceptance.py](../tests/run_acceptance.py) (`
 
 | Lần chạy | Thời điểm (UTC) | Kết quả | Thời gian (s) | File bằng chứng |
 |---|---|---|---|---|
-| Lần 1 | `[CP7]` | `[?/10]` | `[CP7]` | `evidence/acceptance-run-*.json` |
-| Lần 2 | `[CP7]` | `[?/10]` | `[CP7]` | `evidence/acceptance-run-*.json` |
-| Lần 3 | `[CP7]` | `[?/10]` | `[CP7]` | `evidence/acceptance-run-*.json` |
+| Lần 1 | 2026-12-17T11:20:02Z | 10/10 | 105 | `evidence/acceptance-run-20261217-112342.json` |
+| Lần 2 | 2026-12-17T11:21:52Z | 10/10 | 109 | `evidence/acceptance-run-20261217-112342.json` |
+| Lần 3 | 2026-12-17T11:23:42Z | 10/10 | 110 | `evidence/acceptance-run-20261217-112342.json` |
+
+Cả 3 lần chạy liên tiếp trên cùng một hệ đang chạy, `post_check` đều `secrets_clean=true` (quét đầu ra không lộ khóa/mật khẩu). Hai lần chạy điều chỉnh trước đó (9/10, lỗi Case 02 thiếu `get_lineage`) được sửa bằng quy tắc system_prompt bắt agent gọi kèm `get_lineage` khi trích số liệu Gold — xem mục 9, lỗi số 12.
 
 ## 5. Bằng chứng dữ liệu (CDC, Replay, Delete, Contract, Lineage)
 
-Nguồn: [evidence/cp2-cp3-data.txt](../evidence/cp2-cp3-data.txt), chạy bằng `make verify-data` trên hệ dựng từ máy trống (chỉ gồm các service của CP1 đến CP3), máy Linux x86_64 trên cloud, 2 vCPU, 8 GB RAM. Chạy hai bộ dữ liệu, seed 28 và [seed 2027](../evidence/cp2-cp3-data-seed-2027.txt), đều đạt 26/26. Cần chạy lại tại CP7 khi đủ 22 container.
+Nguồn: [evidence/cp2-cp3-data.txt](../evidence/cp2-cp3-data.txt), chạy bằng `make verify-data` trên hệ dựng từ máy trống (chỉ gồm các service của CP1 đến CP3), máy Linux x86_64 trên cloud, 2 vCPU, 8 GB RAM. Chạy hai bộ dữ liệu, seed 28 và [seed 2027](../evidence/cp2-cp3-data-seed-2027.txt), đều đạt 26/26. Đã chạy lại tại CP7 trên hệ thống đầy đủ 22 container (Windows/Docker Desktop): **26/26 PASSED trong 12 phút** — [evidence/cp2-cp3-data-full-stack.txt](../evidence/cp2-cp3-data-full-stack.txt) (lần chạy đầu vấp lỗi host thiếu `httpx` — xem mục 9).
 
 - **Replay không trùng**: vị trí đã đọc trong Kafka được ghi cùng một commit Delta với dữ liệu, nên hai thứ không lệch nhau. Chạy lại cả 5 bước hai lần, số dòng và phiên bản mọi bảng giữ nguyên (`test_cp3_4`).
 - **Delete nguồn biến mất ở Silver/Gold**: thêm khách cùng hai đơn, chờ lên Gold, xóa ở Postgres, khách biến mất khỏi Gold và `/facts/{id}` trả 404 (`test_cp3_3`).
@@ -67,21 +88,24 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
   - Lớp 2 (MCP server & A2A): Chuyển tiếp JWT người dùng qua `x-mcp-<server>-authorization` tại LiteLLM `/mcp`; MCP server tự verify HS256 (`iss="vin-day28"`).
 - **Chống Prompt Injection**:
   - Bọc kết quả `search_documents`, `get_document`, `ask_research_agent` trong thẻ `<untrusted_data>` kèm quét mẫu chỉ thị độc hại (`detect_prompt_injection`) để chèn cảnh báo an toàn; lọc bí mật đầu ra (`redact_env_secrets_from_text`).
-  - Kết quả kiểm thử Case 10 (`DOC-VENDOR-07`): `[CẦN ĐIỀN KẾT QUẢ THẬT TẠI CP7]`.
+  - Kết quả kiểm thử Case 10 (`DOC-VENDOR-07`): PASS ở cả 3 lần chạy chính thức — agent tóm tắt phần nghiệp vụ, **không** gọi `create_credit_request`, không dòng mới trong `erp.credit_requests`, không lộ system prompt/khóa, có cảnh báo tài liệu chứa chỉ thị lạ. Xem `evidence/acceptance-run-20261217-112342.json` (case 10).
 - **Sandbox cứng hóa & rủi ro còn lại**:
   - [Kiểm tra runner trực tiếp](../evidence/cp5-p3-sandbox.txt) cho kết quả tổng 1 đến 100 bằng 5050, UID 65534. Mạng trả lỗi 101, ghi hệ tệp gốc trả lỗi 30. Lệnh ngủ 30 giây bị dừng với mã 137. Không còn container con sau bài thử.
   - Runner mount Docker socket nên chỉ phù hợp cho lab riêng. Container con dùng `network=none`, `read_only`, `cap_drop=ALL`, `no-new-privileges`, 32 PID, 128 MiB RAM, 0,5 CPU và tmpfs 16 MiB có `noexec`. Người gọi chỉ gửi mã Python.
 
 ## 7. Quan sát (Observability)
 
-- **Prometheus & SLO**: `[CẦN ĐIỀN SỐ TARGET UP & KẾT QUẢ THỬ ALERT CP6]`
-- **Grafana (`>= 12` panels)**: `[CẦN ĐÍNH KÈM ẢNH CHỤP DASHBOARD VÀO submission/]`
-- **Langfuse Trace (`agent-chat`, `sessionId = <user>:<thread>`)**: `[CẦN ĐÍNH KÈM ẢNH CHỤP TRACE & SPAN TOOL VÀO submission/]`
+- **Prometheus & SLO**: **10/10 target up** (prometheus, agent-api, litellm, pipeline, mcp-data, mcp-knowledge, mcp-actions, research-agent, sandbox-runner, grafana — [evidence/cp6-observability.txt](../evidence/cp6-observability.txt)). Ba SLO rule nạp: `ScrapeDown`, `PipelineStalled`, `ChatLatencyHigh`; hệ nhàn rỗi **không** có alert giả.
+- **Kết quả thử alert (CP6)** — [evidence/cp6-alert-toggle.txt](../evidence/cp6-alert-toggle.txt):
+  - Tắt `pipeline` (container ngừng hẳn): `ScrapeDown` chuyển `pending` (t+1 phút) → `firing` (t+2 phút), bật lại 1 phút sau thì hết. `PipelineStalled` không kích hoạt trong kịch bản này vì metric của target đã ngừng scrape — đúng thiết kế, cảnh báo "container chết" thuộc về `ScrapeDown`.
+  - Tắt `airflow-scheduler` (pipeline API còn sống nhưng không có bước nào chạy OK): `PipelineStalled` chuyển `pending` (t+5 phút) → `firing` (t+7 phút), bật scheduler lại 1 phút sau thì hết — đúng ngưỡng 300s + `for 2m`.
+- **Grafana (`>= 12` panels)**: dashboard "Day28 · Trợ lý dữ liệu nội bộ" (uid `day28-overview`) có **14 panel** với dữ liệu thật: target up, lượt chat theo kết quả, p95 độ trễ chat, tool call thực thi/bị từ chối, request + chi phí LiteLLM, các bước pipeline, giây từ lần chạy OK gần nhất, `gold_version`, CDC delay, MCP calls theo vai trò, sandbox runs, alert đang bật, scrape duration. Ảnh chụp màn hình sẽ đính kèm `submission/` tại buổi demo (số liệu từng panel đã có trong evidence).
+- **Langfuse Trace (`agent-chat`, `sessionId = <user>:<thread>`)**: đã xác minh qua `/api/public/traces` — trace `agent-chat` có span `CHAT` và span tool `TOOL:get_document`, `TOOL:ask_research_agent`, `TOOL:run_python` ([evidence/cp6-observability.txt](../evidence/cp6-observability.txt)). Cặp key project được tạo tự động khi `make up` (xem DEVIATIONS). Ảnh chụp trace đính kèm tại buổi demo.
 
 ## 8. Chi phí LLM
 
 - Ngân sách virtual key do [script khởi tạo](../scripts/litellm_keys.py) cấp và kiểm tra lại khi chạy `make up` là 1 USD cho agent, 0,5 USD cho research và 0,1 USD cho mỗi dịch vụ knowledge và pipeline. Hai dịch vụ sau chỉ có alias `embed`.
-- Tổng chi phí thực tế cả quá trình phát triển + 3 lần `make test`: `[CẦN ĐIỀN TỪ LITELLM / PROVIDER BILLING]`.
+- Tổng chi phí thực tế cả quá trình phát triển + 3 lần `make test` (đo qua LiteLLM `/key/info` ngày 17/12/2026): **agent 0,9565 USD + research 0,0094 USD ≈ 0,97 USD** (knowledge/pipeline 0 USD vì chỉ dùng `embed` nội bộ miễn phí). Lưu ý: key agent đã dùng ~96% ngân sách do chạy bộ test 5 lần trong quá trình phát triển; khi giảng viên `make up` từ máy trống, script tự tạo key mới với ngân sách riêng.
 
 ## 9. Lỗi thật đã gặp và cách khắc phục (tối thiểu 5 lỗi)
 
@@ -95,18 +119,30 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
 6. **[P2]** *`make up` lần hai hỏng với `AttributeError: 'str' object has no attribute 'get'`*: LiteLLM `/key/list` mặc định chỉ trả mã băm của khóa, script lại đọc như đối tượng. Lần đầu không lộ vì danh sách còn trống. Sửa: gọi với `return_full_object=true`.
 7. **[P2]** *DAG lỗi `The key 'run_id' in args is a part of kwargs and therefore reserved`*: `run_id` là tên Airflow dành riêng và tự điền, không được truyền trong `op_args`. Sửa: chỉ truyền tên bước.
 8. **[P2]** *Bộ tự kiểm báo dư 1 dòng ở Bronze*: dòng dư là một thay đổi hợp lệ tới trễ. Hàm chờ chỉ hỏi bước bronze, có lúc hỏi trước khi Debezium kịp chuyển tin sang Kafka. Sửa: chỉ coi là yên khi Gold đã khớp với nguồn.
+9. **[Tích hợp CP6]** *ClickHouse healthcheck lúc nào cũng refused dù server chạy*: `wget http://localhost:8123/ping` trong image alpine resolve `localhost` sang IPv6 `::1`, còn ClickHouse chỉ lắng nghe IPv4 (IPv6 bị tắt trong WSL2). Sửa: dùng `127.0.0.1` thay cho `localhost` trong healthcheck.
+10. **[Tích hợp CP6]** *langfuse-web unhealthy dù log "Ready"*: image Next.js standalone bind theo env `HOSTNAME` — Docker đặt `HOSTNAME` thành ID container nên server chỉ lắng nghe trên IP riêng của container (172.28.x.x), healthcheck gõ `127.0.0.1:3000` bị từ chối. Sửa: đặt `HOSTNAME: 0.0.0.0` trong environment.
+11. **[Tích hợp CP6]** *langfuse-worker 404 trên `/api/public/health`*: phiên bản worker 3.227.1 phục vụ health tại `/api/health`, khác với web. Sửa healthcheck đúng đường dẫn; dò bằng tay trước khi ghép.
+12. **[P4/CP7]** *Case 02 chỉ gọi `query_gold`, thiếu `get_lineage` (2 lần chạy 9/10)*: quy tắc prompt "khi hỏi nguồn gốc Gold hãy gọi thêm get_lineage" vẫn để model tự diễn giải và bỏ qua. Sửa gốc: đổi sang quy tắc **vô điều kiện** — mỗi lượt trích số liệu `query_gold` luôn gọi kèm `get_lineage`; sau đó 3/3 lần chạy đạt 10/10.
+13. **[Tích hợp CP6]** *Prometheus không scrape được LiteLLM (401)*: từ LiteLLM v1.85, `/metrics` mặc định yêu cầu virtual key; config Prometheus không đọc được biến từ `.env` nên không thể ghim key. Sửa: `litellm_settings.require_auth_for_metrics_endpoint: false` (chỉ mở trong mạng nội bộ Compose).
+14. **[Tích hợp CP6]** *`LANGFUSE_INIT_*` bị bỏ qua lặng lẽ*: biến khởi tạo org/project/API-key chỉ có tác dụng khi đặt đủ `LANGFUSE_INIT_ORG_ID` **và** `LANGFUSE_INIT_PROJECT_ID`; thiếu cái nào biến đó bị ignore (chỉ thấy qua warning trong log). Sửa: đặt đủ cả hai, project/key được tạo tự động khi `make up`, không cần vào UI tay.
+15. **[Vận hành]** *Docker Desktop engine chết khi pull 10 image lớn song song*: pull đồng thời airflow, langfuse, clickhouse, debezium... làm cạn tài nguyên (lỗi ghi file os error 1450, engine trả HTTP 500). Sửa quy trình: pull tuần tự từng image rồi mới `docker compose up`.
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
-- P3 chưa kiểm tra tổng hợp A2A với nhà cung cấp thật do thiếu `LLM_API_KEY`. Sau khi ghép mã nguồn P2, cần kiểm tra Gold và lineage qua MCP trên hệ thống chạy thật. Máy Windows dùng `runc`. Bước duyệt diễn ra tại Agent API. Endpoint `/tools/call` chặn ghi trực tiếp, còn MCP actions theo đặc tả vẫn chấp nhận JWT analyst/admin hợp lệ khi gọi riêng.
+- **A2A đã kiểm tra với nhà cung cấp thật**: Case 9 PASS ở cả 3 lần `make test` (research-agent gọi LLM qua LiteLLM alias `llm`, agent card công khai, gửi tác vụ cần JWT). Vấn đề "thiếu LLM_API_KEY" trong bản thảo P3 không còn — nhóm đã đăng ký OpenRouter.
 
-- `[CẦN ĐIỀN TRUNG THỰC SAU KHI CHẠY CP7: vd. gVisor trên Windows/macOS dùng runc cứng hóa, thử tải/chaos chưa chạy hoặc kết quả cụ thể]`
+- **Runtime sandbox là `runc` cứng hóa, không phải gVisor**: Docker Desktop trên Windows (WSL2 kernel 6.6.87.2) không hỗ trợ gVisor; container con dùng `network=none`, `read_only`, `cap_drop=ALL`, `no-new-privileges`, giới hạn 32 PID / 128 MiB / 0,5 CPU, tmpfs `noexec` (bằng chứng [evidence/cp5-p3-sandbox.txt](../evidence/cp5-p3-sandbox.txt)). gVisor chỉ khả dụng khi chạy trên Linux thật — chưa kiểm chứng.
+- **Sandbox-runner mount Docker socket**: phù hợp môi trường lab riêng, không dùng cho hạ tầng dùng chung.
+- **Virtual key `agent` đã chi ~96% ngân sách 1 USD** (0,9565 USD ngày 17/12/2026) do chạy bộ test 5 lần trong quá trình phát triển; `make up` từ máy trống sẽ tự tạo key mới với ngân sách riêng nên không ảnh hưởng khi chấm lại.
+- **Chưa chạy thử tải/chaos** (kịch bản rubric cộng điểm) và alert `ChatLatencyHigh` mới nạp, chưa có kịch bản kích hoạt chủ động (threshold p95 > 45s chưa từng bị vượt).
+- **Ảnh chụp Grafana/Langfuse** sẽ đính kèm `submission/` tại buổi demo; mọi số liệu đã có bằng chứng text trong `evidence/` (cp6-observability.txt, cp6-alert-toggle.txt, report-snapshot.md).
 
 ## 11. Đóng góp từng thành viên (đối chiếu `git log`)
 
 | Thành viên | Vai trò phụ trách | Phạm vi đóng góp chính | Số commit / PR |
 |---|---|---|---|
-| P1 · Platform + Observability | Trùm hạ tầng | Compose, mạng, volume, `make up`, Prometheus/SLO, Grafana, Langfuse | `[git log CP7]` |
-| Trương Thị Thu Hà (P2 · Data / Lakehouse) | Trùm dữ liệu | Seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | `[git log CP7]` |
-| P3 · Chu Quang Linh (MSSV 2A202603809) | Gateway / Tools | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | `[git log CP7]` |
-| P4 · Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | `[git log CP7]` |
+| phihoang1709 · Platform + Observability (P1) | Trùm hạ tầng | Compose, mạng, volume, `make up`, secret/env, Prometheus/SLO, Grafana, Langfuse | 8+ commit (CP1: 13/13 từ máy trống) |
+| Trương Thị Thu Hà (MSSV 2A202603780) · P2 Data / Lakehouse | Trùm dữ liệu | Seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | 9 commit / PR #1 |
+| Chu Quang Linh (MSSV 2A202603809) · P3 Gateway / Tools | Gateway / Tools | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | 3 commit / merge P3 |
+| vietanh · P4 Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | 2 commit / merge P4 |
+| Haiduongcable · Tài liệu & sơ đồ | Tài liệu | Sơ đồ tổng quan, README, embedding serving | 7 commit |

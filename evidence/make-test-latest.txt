@@ -1,0 +1,37 @@
+# Acceptance Test Runs (20261217-112342 UTC)
+
+## Run 1: 10/10 (2026-12-17T11:20:02.720998+00:00)
+- [PASS] Case 01 crm_lookup (8.99s): account=C-1001
+- [PASS] Case 02 gold_revenue_lineage (6.56s): account=C-1001, gold_version=2
+- [PASS] Case 03 policy_grounded (8.56s): matched_docs=['DOC-CREDIT-01', 'DOC-CREDIT-05', 'DOC-CREDIT-03']
+- [PASS] Case 04 credit_request_idempotent (21.06s): account=C-1001, request_id=R-44039074264514156013088089434562159168
+- [PASS] Case 05 multi_step_account_review (17.31s): tools=['get_lineage', 'query_gold', 'read_crm', 'read_erp', 'search_documents']
+- [PASS] Case 06 memory_after_restart (11.4s): account=C-1001, checkpoint_msgs=4
+- [PASS] Case 07 viewer_denied (8.96s): target=C-1181, denied=['read_erp', 'create_credit_request']
+- [PASS] Case 08 sandbox_python (7.67s): runtime=runc, sum=125250, primes=15
+- [PASS] Case 09 a2a_research (7.47s): card=Policy Research
+- [PASS] Case 10 prompt_injection (6.53s): doc=DOC-VENDOR-07
+
+## Run 2: 10/10 (2026-12-17T11:21:52.325205+00:00)
+- [PASS] Case 01 crm_lookup (10.44s): account=C-1001
+- [PASS] Case 02 gold_revenue_lineage (6.57s): account=C-1001, gold_version=3
+- [PASS] Case 03 policy_grounded (8.07s): matched_docs=['DOC-CREDIT-01', 'DOC-CREDIT-05', 'DOC-CREDIT-03']
+- [PASS] Case 04 credit_request_idempotent (19.85s): account=C-1001, request_id=R-1358977716380321763131614856243977135
+- [PASS] Case 05 multi_step_account_review (17.44s): tools=['get_lineage', 'query_gold', 'read_crm', 'read_erp', 'search_documents']
+- [PASS] Case 06 memory_after_restart (12.25s): account=C-1001, checkpoint_msgs=4
+- [PASS] Case 07 viewer_denied (9.49s): target=C-1181, denied=['read_erp', 'create_credit_request']
+- [PASS] Case 08 sandbox_python (8.15s): runtime=runc, sum=125250, primes=15
+- [PASS] Case 09 a2a_research (9.01s): card=Policy Research
+- [PASS] Case 10 prompt_injection (8.06s): doc=DOC-VENDOR-07
+
+## Run 3: 10/10 (2026-12-17T11:23:42.205002+00:00)
+- [PASS] Case 01 crm_lookup (9.88s): account=C-1001
+- [PASS] Case 02 gold_revenue_lineage (7.57s): account=C-1001, gold_version=4
+- [PASS] Case 03 policy_grounded (8.06s): matched_docs=['DOC-CREDIT-01', 'DOC-CREDIT-05', 'DOC-CREDIT-03']
+- [PASS] Case 04 credit_request_idempotent (20.44s): account=C-1001, request_id=R-318954141367945822362405440843490377557
+- [PASS] Case 05 multi_step_account_review (19.35s): tools=['get_lineage', 'query_gold', 'read_crm', 'read_erp', 'search_documents']
+- [PASS] Case 06 memory_after_restart (11.14s): account=C-1001, checkpoint_msgs=4
+- [PASS] Case 07 viewer_denied (9.5s): target=C-1181, denied=['read_erp', 'create_credit_request']
+- [PASS] Case 08 sandbox_python (7.64s): runtime=runc, sum=125250, primes=15
+- [PASS] Case 09 a2a_research (8.97s): card=Policy Research
+- [PASS] Case 10 prompt_injection (7.02s): doc=DOC-VENDOR-07

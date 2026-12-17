@@ -14,6 +14,9 @@ LLM_ENV_FILE = os.path.join(ROOT, ".llm.env")
 # Giá trị không phải bí mật, cố định cho cả nhóm
 FIXED = {"MINIO_ROOT_USER": "admin28"}
 
+# Biến cần độ dài đặc biệt: LANGFUSE_ENCRYPTION_KEY phải là hex 64 ký tự (32 byte)
+SPECIAL_HEX_LEN = {"LANGFUSE_ENCRYPTION_KEY": 32}
+
 
 def _parse(text: str) -> dict:
     out = {}
@@ -48,7 +51,7 @@ def update_env() -> str:
     names = [k for k in _parse(_read(ENV_EXAMPLE)) if k != "LLM_API_KEY" and k != "LLM_MODEL"]
     cur = _parse(_read(ENV_FILE))
     for k in names + list(FIXED):
-        cur.setdefault(k, FIXED.get(k, secrets.token_hex(16)))
+        cur.setdefault(k, FIXED.get(k, secrets.token_hex(SPECIAL_HEX_LEN.get(k, 16))))
     lines = [f"# Sinh bởi scripts/init_env.py — KHÔNG commit (đã gitignore)."]
     lines += [f"{k}={cur[k]}" for k in sorted(cur)]
     text = "\n".join(lines) + "\n"

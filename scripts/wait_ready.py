@@ -43,7 +43,9 @@ def status() -> dict:
     checks = {}
     for svc in ("postgres", "minio", "vllm-embedding", "litellm",
                 "kafka", "connect", "pipeline", "airflow", "airflow-scheduler",
-                "mcp-data", "mcp-knowledge", "mcp-actions", "research-agent", "sandbox-runner"):
+                "mcp-data", "mcp-knowledge", "mcp-actions", "research-agent", "sandbox-runner",
+                "agent-api", "prometheus", "grafana", "clickhouse", "redis",
+                "langfuse-web", "langfuse-worker"):
         checks[svc] = ps.get(svc, {}).get("Health", "") == "healthy"
     for svc in ("minio-init", "register-cdc", "airflow-init"):
         checks[svc] = ps.get(svc, {}).get("State", "") == "exited" and \

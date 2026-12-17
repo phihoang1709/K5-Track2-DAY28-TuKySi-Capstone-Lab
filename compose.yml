@@ -33,6 +33,7 @@ networks:
   models:
     internal: true   # vllm-embedding không có đường ra Internet, chỉ LiteLLM vào được
   agents-net:
+  obs-net:           # prometheus, grafana, langfuse, clickhouse, redis
   sandbox-net:
     internal: true
 
@@ -54,6 +55,8 @@ volumes:
   miniodata:
   qdrantdata:
   kafkadata:
+  clickhousedata:
+  clickhouselogs:
 
 services:
   postgres:
@@ -342,3 +345,181 @@ services:
     mem_limit: 1800m
     depends_on: {airflow-init: {condition: service_completed_successfully}, pipeline: {condition: service_healthy}}
     healthcheck: {test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8974/health"], interval: 15s, timeout: 10s, retries: 20}
+
+  # ===== P4: agent + P1: quan sát (xem docs/SERVICES.md, docs/INTEGRATION-P4.md) =====
+  agent-api:
+    build: ./services/agent-api
+    mem_limit: 512m
+    environment:
+      AGENT_DATABASE_URL: postgresql://agent_state:${AGENT_DB_PASSWORD}@postgres:5432/agent
+      JWT_SECRET: ${JWT_SECRET}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+      LITELLM_BASE_URL: http://litellm:4000/v1
+      LITELLM_MCP_URL: http://litellm:4000/mcp
+      LITELLM_API_KEY: ${LITELLM_AGENT_KEY}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      SANDBOX_RUNNER_URL: http://sandbox-runner:28110
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN}
+      RESEARCH_AGENT_URL: http://research-agent:28111
+      A2A_TOKEN: ${A2A_TOKEN}
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: pk-lf-${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: sk-lf-${LANGFUSE_SECRET_KEY:-}
+    ports: ["127.0.0.1:28101:28101"]
+    networks: [core-net, agents-net, obs-net]
+    depends_on:
+      postgres: {condition: service_healthy}
+      litellm: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:28101/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    mem_limit: 512m
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=3d"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+    ports: ["127.0.0.1:28106:9090"]
+    networks: [core-net, agents-net, obs-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    mem_limit: 512m
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:28105:3000"]
+    networks: [obs-net]
+    depends_on: {prometheus: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.33.6-alpine
+    user: "101:101"
+    mem_limit: 2g
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - clickhousedata:/var/lib/clickhouse
+      - clickhouselogs:/var/log/clickhouse-server
+    networks: [obs-net]
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8123/ping"]   # 127.0.0.1: 'localhost' qua IPv6 (::1) bi clickhouse tu choi
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  redis:
+    image: redis:7.2.11-alpine
+    mem_limit: 256m
+    command: ["redis-server", "--requirepass", "${LANGFUSE_REDIS_PASSWORD}", "--maxmemory-policy", "noeviction"]
+    networks: [obs-net]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDISAUTH\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDISAUTH: ${LANGFUSE_REDIS_PASSWORD}
+
+  # môi trường chung cho langfuse-web + langfuse-worker (theo docker-compose chính thức của Langfuse v3)
+  langfuse-worker:
+    image: langfuse/langfuse-worker:3.227.1
+    restart: unless-stopped
+    mem_limit: 1g
+    environment: &langfuse-env
+      NEXTAUTH_URL: http://localhost:28109
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD}@postgres:5432/langfuse
+      SALT: ${LANGFUSE_SALT}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
+      TELEMETRY_ENABLED: "false"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://127.0.0.1:28103
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      LANGFUSE_S3_BATCH_EXPORT_ENABLED: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD}
+      # image Next.js/standalone bind theo env HOSTNAME (= ID container) -> khong lang nghe 127.0.0.1
+      HOSTNAME: 0.0.0.0
+    networks: [core-net, obs-net]
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3030/api/health"]   # worker 3.227 pho /api/health, khong phai /api/public/health
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  langfuse-web:
+    image: langfuse/langfuse:3.227.1
+    restart: unless-stopped
+    mem_limit: 2g
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET}
+      LANGFUSE_INIT_ORG_ID: day28-org          # bat buoc: khong co thi cac bien LANGFUSE_INIT_* khac bi bo qua
+      LANGFUSE_INIT_PROJECT_ID: day28-project  # bat buoc de tao API key cho project
+      LANGFUSE_INIT_ORG_NAME: Day28
+      LANGFUSE_INIT_PROJECT_NAME: Capstone
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_INIT_USER_EMAIL: team@day28.local
+      LANGFUSE_INIT_USER_NAME: Day28 Team
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD}
+    ports: ["127.0.0.1:28109:3000"]
+    networks: [core-net, obs-net]
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/public/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
