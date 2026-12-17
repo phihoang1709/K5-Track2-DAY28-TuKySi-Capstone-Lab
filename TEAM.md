@@ -3,6 +3,7 @@
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
 | _(điền)_ | | | | |
+| Trương Thị Thu Hà | 2A202603780 | [TruongThuHa](https://github.com/TruongThuHa) | Data / Lakehouse (P2) | |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
 - **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.

@@ -18,3 +18,7 @@
 - **Lý do**: slug Haiku lớp cũ do OpenRouter ngừng serve (12/2026): "no provider serves this model anymore". Haiku 4.5 là(slug Haiku hạng nhỏ-rẻ hiện tại, đúng gợi ý "hạng Haiku" của đặc tả: tool calling, tiếng Việt, context lớn.
 - Kiểm chứng: chat qua alias `llm` HTTP 200, trả lời tiếng Việt; chi phí ~0.0005 USD/lệnh.
 
+## register-cdc: dùng image `day28-pipeline` thay cho image Debezium Connect
+
+- **Lý do**: ngoài đăng ký connector, bước này còn nạp dữ liệu mẫu và chờ snapshot vào đủ Kafka, nên cần Python và `psycopg`. Nhờ vậy `pipeline` chỉ khởi động khi nguồn đã đủ dòng.
+- Kiểm chứng: `register-cdc` thoát mã 0, connector `RUNNING` — xem `evidence/cp2-cp3-data.txt`.
