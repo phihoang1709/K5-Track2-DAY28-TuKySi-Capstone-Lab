@@ -99,8 +99,8 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
 - **Kết quả thử alert (CP6)** — [evidence/cp6-alert-toggle.txt](../evidence/cp6-alert-toggle.txt):
   - Tắt `pipeline` (container ngừng hẳn): `ScrapeDown` chuyển `pending` (t+1 phút) → `firing` (t+2 phút), bật lại 1 phút sau thì hết. `PipelineStalled` không kích hoạt trong kịch bản này vì metric của target đã ngừng scrape — đúng thiết kế, cảnh báo "container chết" thuộc về `ScrapeDown`.
   - Tắt `airflow-scheduler` (pipeline API còn sống nhưng không có bước nào chạy OK): `PipelineStalled` chuyển `pending` (t+5 phút) → `firing` (t+7 phút), bật scheduler lại 1 phút sau thì hết — đúng ngưỡng 300s + `for 2m`.
-- **Grafana (`>= 12` panels)**: dashboard "Day28 · Trợ lý dữ liệu nội bộ" (uid `day28-overview`) có **14 panel** với dữ liệu thật: target up, lượt chat theo kết quả, p95 độ trễ chat, tool call thực thi/bị từ chối, request + chi phí LiteLLM, các bước pipeline, giây từ lần chạy OK gần nhất, `gold_version`, CDC delay, MCP calls theo vai trò, sandbox runs, alert đang bật, scrape duration. Ảnh chụp màn hình sẽ đính kèm `submission/` tại buổi demo (số liệu từng panel đã có trong evidence).
-- **Langfuse Trace (`agent-chat`, `sessionId = <user>:<thread>`)**: đã xác minh qua `/api/public/traces` — trace `agent-chat` có span `CHAT` và span tool `TOOL:get_document`, `TOOL:ask_research_agent`, `TOOL:run_python` ([evidence/cp6-observability.txt](../evidence/cp6-observability.txt)). Cặp key project được tạo tự động khi `make up` (xem DEVIATIONS). Ảnh chụp trace đính kèm tại buổi demo.
+- **Grafana (`>= 12` panels)**: dashboard "Day28 · Trợ lý dữ liệu nội bộ" (uid `day28-overview`) có **14 panel** với dữ liệu thật: target up, lượt chat theo kết quả, p95 độ trễ chat, tool call thực thi/bị từ chối, request + chi phí LiteLLM, các bước pipeline, giây từ lần chạy OK gần nhất, `gold_version`, CDC delay, MCP calls theo vai trò, sandbox runs, alert đang bật, scrape duration. Ảnh chụp: [submission/grafana-dashboard.png](grafana-dashboard.png) (chụp từ hệ đang chạy 17/12/2026).
+- **Langfuse Trace (`agent-chat`, `sessionId = <user>:<thread>`)**: đã xác minh qua `/api/public/traces` — trace `agent-chat` có span `CHAT` và span tool `TOOL:get_document`, `TOOL:ask_research_agent`, `TOOL:run_python` ([evidence/cp6-observability.txt](../evidence/cp6-observability.txt)). Cặp key project được tạo tự động khi `make up` (xem DEVIATIONS). Ảnh chụp danh sách 83 trace và chi tiết trace (span `CHAT` + `TOOL:*`): [submission/langfuse-traces.png](langfuse-traces.png), [submission/langfuse-trace-detail.png](langfuse-trace-detail.png).
 
 ## 8. Chi phí LLM
 
@@ -135,7 +135,7 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
 - **Sandbox-runner mount Docker socket**: phù hợp môi trường lab riêng, không dùng cho hạ tầng dùng chung.
 - **Virtual key `agent` đã chi ~96% ngân sách 1 USD** (0,9565 USD ngày 17/12/2026) do chạy bộ test 5 lần trong quá trình phát triển; `make up` từ máy trống sẽ tự tạo key mới với ngân sách riêng nên không ảnh hưởng khi chấm lại.
 - **Chưa chạy thử tải/chaos** (kịch bản rubric cộng điểm) và alert `ChatLatencyHigh` mới nạp, chưa có kịch bản kích hoạt chủ động (threshold p95 > 45s chưa từng bị vượt).
-- **Ảnh chụp Grafana/Langfuse** sẽ đính kèm `submission/` tại buổi demo; mọi số liệu đã có bằng chứng text trong `evidence/` (cp6-observability.txt, cp6-alert-toggle.txt, report-snapshot.md).
+- **Ảnh chụp Grafana/Langfuse đã đính kèm `submission/`**: `grafana-dashboard.png` (14 panel đầy trang), `langfuse-traces.png` (danh sách 83 trace `agent-chat`), `langfuse-trace-detail.png` (chi tiết trace có span `CHAT` + `TOOL:*`); số liệu kèm bằng chứng text trong `evidence/` (cp6-observability.txt, cp6-alert-toggle.txt, report-snapshot.md).
 
 ## 11. Đóng góp từng thành viên (đối chiếu `git log`)
 
