@@ -141,8 +141,8 @@ Hai điểm Qdrant tạm có vector giống nhau, khác mức quyền. Cả truy
 
 | Thành viên | Vai trò phụ trách | Phạm vi đóng góp chính | Số commit / PR |
 |---|---|---|---|
-| phihoang1709 · Platform + Observability (P1) | Trùm hạ tầng | Compose, mạng, volume, `make up`, secret/env, Prometheus/SLO, Grafana, Langfuse | 8+ commit (CP1: 13/13 từ máy trống) |
+| Nguyễn Phi Hoàng (MSSV 2A202603952) · P1 Platform + Observability | Trùm hạ tầng | Compose, mạng, volume, `make up`, secret/env, Prometheus/SLO, Grafana, Langfuse | 8+ commit (CP1: 13/13 từ máy trống) |
 | Trương Thị Thu Hà (MSSV 2A202603780) · P2 Data / Lakehouse | Trùm dữ liệu | Seed, Debezium/Kafka, Airflow 2 DAG, Delta, contract, Qdrant | 9 commit / PR #1 |
 | Chu Quang Linh (MSSV 2A202603809) · P3 Gateway / Tools | Gateway / Tools | LiteLLM, JWT/RBAC, 3 MCP server, idempotency, A2A, sandbox-runner | 3 commit / merge P3 |
-| vietanh · P4 Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | 2 commit / merge P4 |
+| Đỗ Việt Anh (MSSV 2A202603973) · P4 Agent + Tích hợp / Báo cáo | Trùm agent | `agent-api`, Postgres checkpointer, HITL, prompt injection guard, `run_acceptance.py`, demo & báo cáo | 2 commit / merge P4 |
 | Haiduongcable · Tài liệu & sơ đồ | Tài liệu | Sơ đồ tổng quan, README, embedding serving | 7 commit |

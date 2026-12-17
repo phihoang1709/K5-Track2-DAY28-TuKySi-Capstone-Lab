@@ -3,9 +3,9 @@
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
 | Nguyễn Phi Hoàng | 2A202603952 | [phihoang1709](https://github.com/phihoang1709) | Platform / CP1 (compose, secrets, scripts, bằng chứng) | Tích hợp CP7 |
+| Đỗ Việt Anh | 2A202603973 | [vietahnn](https://github.com/vietahnn) | Agent + Tích hợp báo cáo | |
 | Trương Thị Thu Hà | 2A202603780 | [TruongThuHa](https://github.com/TruongThuHa) | Data / Lakehouse (P2) | |
 | Chu Quang Linh | 2A202603809 | [ArsNeonci](https://github.com/ArsNeonci) | Gateway / Tools (P3): LiteLLM, MCP, A2A, sandbox | |
-| _(điền tên)_ | _(điền)_ | [vietanh](https://github.com/vietanh) | Agent (P4): agent-api, bộ test chấp nhận, demo | |
 | _(điền tên)_ | _(điền)_ | [Haiduongcable](https://github.com/Haiduongcable) | Tài liệu, sơ đồ kiến trúc, embedding serving | |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
