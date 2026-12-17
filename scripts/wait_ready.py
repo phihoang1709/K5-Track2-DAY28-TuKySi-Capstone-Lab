@@ -1,7 +1,7 @@
 """Cho he thong san sang sau `docker compose up -d` (KHONG dung `compose up --wait`
 vi co one-shot service — dung TROUBLESHOOTING.md).
 
-Kiem: postgres/minio/vllm-embedding/litellm healthy, minio-init thoat 0, qdrant /readyz.
+Kiem: cac service co healthcheck deu healthy, service chay mot lan thoat 0, qdrant /readyz.
 Timeout 10 phut (keo image lan dau + vllm khoi dong cham).
 """
 import json
@@ -41,11 +41,13 @@ def compose_ps() -> dict:
 def status() -> dict:
     ps = compose_ps()
     checks = {}
-    for svc in ("postgres", "minio", "vllm-embedding", "litellm"):
+    for svc in ("postgres", "minio", "vllm-embedding", "litellm",
+                "kafka", "connect", "pipeline", "airflow", "airflow-scheduler",
+                "mcp-data", "mcp-knowledge", "mcp-actions", "research-agent", "sandbox-runner"):
         checks[svc] = ps.get(svc, {}).get("Health", "") == "healthy"
-    init = ps.get("minio-init", {}).get("State", "") == "exited" and \
-        ps.get("minio-init", {}).get("ExitCode", "-1") == 0
-    checks["minio-init"] = init
+    for svc in ("minio-init", "register-cdc", "airflow-init"):
+        checks[svc] = ps.get(svc, {}).get("State", "") == "exited" and \
+            ps.get(svc, {}).get("ExitCode", "-1") == 0
     try:
         req = urllib.request.Request(
             "http://127.0.0.1:28107/readyz", headers={"api-key": QDRANT_KEY})

@@ -1,0 +1,51 @@
+[
+ {
+  "id": "DOC-ORDER-01",
+  "title": "Các trạng thái của đơn hàng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn hàng có ba trạng thái: draft là đơn nháp chưa chốt, confirmed là đơn khách đã xác nhận, paid là đơn đã thanh toán. Đơn draft không được tính vào doanh thu."
+ },
+ {
+  "id": "DOC-ORDER-02",
+  "title": "Doanh thu xác nhận được tính thế nào",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Doanh thu xác nhận của một khách bằng tổng giá trị các đơn ở trạng thái confirmed và paid. Đơn đã thanh toán thì đương nhiên đã được xác nhận nên cũng được tính. Đơn draft không được tính."
+ },
+ {
+  "id": "DOC-ORDER-03",
+  "title": "Hủy và đổi đơn hàng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Khách được hủy đơn miễn phí khi đơn còn ở trạng thái draft. Đơn confirmed hủy trong 24 giờ không mất phí, sau đó phí hủy là 5% giá trị đơn. Đơn paid không hủy được, chỉ đổi trả theo chính sách bảo hành."
+ },
+ {
+  "id": "DOC-ORDER-04",
+  "title": "Giao hàng và lắp đặt",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn tại Hà Nội và TP. Hồ Chí Minh giao trong 2 ngày làm việc, các vùng khác trong 5 ngày làm việc. Lắp đặt miễn phí cho đơn từ 50 triệu đồng trở lên."
+ },
+ {
+  "id": "DOC-ORDER-05",
+  "title": "Bảo hành thiết bị văn phòng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Máy in và máy chiếu bảo hành 24 tháng, bàn ghế bảo hành 12 tháng. Khách báo lỗi trong 7 ngày đầu được đổi sản phẩm mới."
+ },
+ {
+  "id": "DOC-ORDER-06",
+  "title": "Chiết khấu theo giá trị đơn",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn từ 100 triệu đồng được chiết khấu 2%, từ 500 triệu đồng được 4%, từ 1 tỷ đồng được 6%. Chiết khấu không cộng dồn với chương trình khuyến mại khác."
+ },
+ {
+  "id": "DOC-ORDER-07",
+  "title": "Kiểm tra đơn hàng bất thường",
+  "category": "order",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Đơn có giá trị gấp 5 lần giá trị trung bình 6 tháng của khách phải được gọi điện xác nhận trước khi chuyển sang confirmed."
+ }
+]

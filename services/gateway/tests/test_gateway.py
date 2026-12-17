@@ -113,11 +113,29 @@ def test_gold_follows_pipeline():
     with patch.object(data, "pipeline", return_value={"gold_version": 0, "account_id": "C-9"}) as api:
         assert asyncio.run(data.query_gold(account_id="C-9"))["rows"][0]["account_id"] == "C-9"
         api.assert_awaited_once_with("/facts/C-9")
-        api.return_value = {"gold_version": 5, "rows": [{"gold_version": 4}]}
+        api.return_value = [{"account_id": "C-9", "gold_version": 0}]
+        assert asyncio.run(data.query_gold()) == {"gold_version": 0, "rows": api.return_value}
+        api.assert_awaited_with("/gold/account_facts?limit=200")
+        api.return_value = [{"gold_version": 5}, {"gold_version": 4}]
         with pytest.raises(server.ToolError):
-            asyncio.run(data.query_gold(view="region_summary"))
+            asyncio.run(data.query_gold())
         api.return_value = [{"event": "COMPLETE"}]
         assert asyncio.run(data.get_lineage())["events"] == api.return_value
+
+
+def test_region_summary_uses_stable_publication():
+    manifest = {"gold_version": 0, "region_summary_version": 1}
+    rows = [{"region": "HN", "confirmed_total_vnd": 123}]
+    with patch.object(data, "pipeline", side_effect=[manifest, rows, manifest]) as api:
+        assert asyncio.run(data.query_gold(view="region_summary")) == {"gold_version": 0, "rows": rows}
+        assert [call.args[0] for call in api.await_args_list] == [
+            "/publication", "/gold/region_summary", "/publication"
+        ]
+    with (
+        patch.object(data, "pipeline", side_effect=[manifest, rows, {"gold_version": 1}]),
+        pytest.raises(server.ToolError),
+    ):
+        asyncio.run(data.query_gold(view="region_summary"))
 
 
 @pytest.mark.parametrize(

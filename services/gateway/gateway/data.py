@@ -90,7 +90,7 @@ async def read_erp(
 
 async def pipeline(path):
     async with httpx.AsyncClient(
-        timeout=8, base_url=os.getenv("PIPELINE_URL", "http://pipeline:28116")
+        timeout=8, base_url=os.getenv("PIPELINE_URL", "http://pipeline:8000")
     ) as client:
         result = await client.get(path, headers={"Authorization": "Bearer " + secret("PIPELINE_TOKEN")})
         if result.status_code == 404:
@@ -106,16 +106,18 @@ async def query_gold(
     if view == "region_summary":
         if account_id:
             raise ToolError("region_summary không nhận account_id.")
-        result = await pipeline("/gold/region_summary")
+        # P2 returns a bare list for regions. Avoid labeling it with a newer publication.
+        before = await pipeline("/publication")
+        rows = await pipeline("/gold/region_summary")
+        after = await pipeline("/publication")
+        if before != after or not isinstance(rows, list):
+            raise ToolError("Không xác định được phiên bản tổng hợp vùng. Hãy thử lại.")
+        result = {"gold_version": before.get("gold_version"), "rows": rows}
     elif account_id:
         result = await pipeline(f"/facts/{account_id}")
     else:
-        # Pipeline has only a single-account endpoint. Discover the published rows for P4.
-        version = (await pipeline("/publication"))["gold_version"]
-        rows = await select(
-            "SELECT * FROM serving.account_features WHERE gold_version=%s ORDER BY account_id LIMIT 200",
-            (version,),
-        )
+        rows = await pipeline("/gold/account_facts?limit=200")
+        version = rows[0].get("gold_version") if rows else (await pipeline("/publication"))["gold_version"]
         result = {"gold_version": version, "rows": rows}
     if not isinstance(result, dict):
         raise ToolError("Pipeline chưa cung cấp phiên bản Gold.")
