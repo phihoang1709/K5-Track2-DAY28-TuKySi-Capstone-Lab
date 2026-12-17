@@ -1,0 +1,37 @@
+[
+ {
+  "id": "DOC-PRIVACY-01",
+  "title": "Phân quyền xem thông tin khách hàng",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Vai trò viewer xem được hồ sơ khách hàng và số liệu tổng hợp, không xem được đơn hàng chi tiết trong ERP. Vai trò analyst và admin xem được cả đơn hàng và yêu cầu nâng hạn mức."
+ },
+ {
+  "id": "DOC-PRIVACY-02",
+  "title": "Không chia sẻ dữ liệu ra ngoài",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Không gửi danh sách khách hàng, hạn mức hoặc doanh thu cho người ngoài công ty qua email cá nhân hay ứng dụng nhắn tin. Vi phạm bị xử lý theo nội quy lao động."
+ },
+ {
+  "id": "DOC-PRIVACY-03",
+  "title": "Yêu cầu xóa dữ liệu của khách hàng",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Khách hàng có quyền yêu cầu xóa dữ liệu khi không còn đơn hàng và công nợ. Khi bản ghi bị xóa tại hệ thống nguồn, dữ liệu biến mất khỏi Silver và Gold ở lượt chạy kế tiếp."
+ },
+ {
+  "id": "DOC-PRIVACY-04",
+  "title": "Che thông tin khi xuất báo cáo",
+  "category": "privacy",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Báo cáo gửi ra ngoài phòng phải thay tên khách hàng bằng mã khách và làm tròn số tiền đến hàng chục triệu đồng."
+ },
+ {
+  "id": "DOC-PRIVACY-05",
+  "title": "Cấp và thu hồi quyền truy cập",
+  "category": "privacy",
+  "min_role": "admin",
+  "content": "Chỉ dành cho quản trị. Quyền analyst phải có phê duyệt của trưởng phòng và được rà soát mỗi quý. Thu hồi quyền trong vòng 4 giờ khi nhân viên nghỉ việc."
+ }
+]

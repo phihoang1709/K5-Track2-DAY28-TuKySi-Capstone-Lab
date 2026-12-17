@@ -1,0 +1,86 @@
+[
+ {
+  "id": "DOC-CREDIT-01",
+  "title": "Điều kiện nâng hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khách hàng được xét nâng hạn mức tín dụng khi đủ cả ba điều kiện: có ít nhất 3 đơn đã thanh toán trong 90 ngày gần nhất, không có công nợ quá hạn, và hồ sơ ở trạng thái active. Mỗi lần nâng tối đa 30% so với hạn mức hiện tại. Hạn mức mới không được vượt trần của phân khúc, xem DOC-CREDIT-02."
+ },
+ {
+  "id": "DOC-CREDIT-02",
+  "title": "Trần hạn mức theo phân khúc khách hàng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Hạn mức tín dụng tối đa theo phân khúc: khách sme tối đa 400 triệu đồng, khách mid tối đa 2 tỷ đồng, khách enterprise tối đa 10 tỷ đồng. Không có ngoại lệ. Bản ghi vượt trần bị hợp đồng dữ liệu chặn và không được công bố."
+ },
+ {
+  "id": "DOC-CREDIT-03",
+  "title": "Ai được phê duyệt hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Yêu cầu nâng hạn mức tín dụng phải được người có vai trò analyst hoặc admin phê duyệt trước khi ghi vào ERP. Người có vai trò viewer không được tạo và không được phê duyệt. Trợ lý AI chỉ đề xuất, không tự phê duyệt."
+ },
+ {
+  "id": "DOC-CREDIT-04",
+  "title": "Quy trình xử lý yêu cầu nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Quy trình gồm bốn bước: nhân viên nêu mã khách, số tiền và lý do; hệ thống kiểm tra đủ thông tin; người có thẩm quyền phê duyệt; yêu cầu được ghi vào ERP với trạng thái submitted. Sau đó phòng tín dụng xem xét và chuyển sang approved hoặc rejected trong 2 ngày làm việc."
+ },
+ {
+  "id": "DOC-CREDIT-05",
+  "title": "Ý nghĩa số tiền trong yêu cầu nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Số tiền trong yêu cầu nâng hạn mức là HẠN MỨC MỚI đề nghị, không phải phần tăng thêm. Ví dụ khách đang có 800 triệu và muốn thêm 200 triệu thì ghi 1 tỷ đồng. Một yêu cầu tối đa 5 tỷ đồng; nhu cầu lớn hơn phải làm hồ sơ giấy."
+ },
+ {
+  "id": "DOC-CREDIT-06",
+  "title": "Thời hạn thanh toán công nợ",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Thời hạn thanh toán tiêu chuẩn là 30 ngày kể từ ngày xuất hóa đơn với khách sme, 45 ngày với khách mid và 60 ngày với khách enterprise. Quá hạn 1 ngày được tính là công nợ quá hạn."
+ },
+ {
+  "id": "DOC-CREDIT-07",
+  "title": "Khi nào hạn mức bị tạm dừng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Hạn mức bị tạm dừng khi khách có công nợ quá hạn trên 15 ngày. Hồ sơ chuyển sang trạng thái paused, khách chỉ được mua bằng tiền mặt. Hạn mức mở lại sau khi trả hết nợ quá hạn."
+ },
+ {
+  "id": "DOC-CREDIT-08",
+  "title": "Hạn mức ban đầu cho khách hàng mới",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khách hàng mới ở trạng thái pending cho đến khi nộp đủ giấy đăng ký kinh doanh và mã số thuế. Hạn mức ban đầu không quá 50 triệu đồng với khách sme, 300 triệu đồng với khách mid và 2 tỷ đồng với khách enterprise."
+ },
+ {
+  "id": "DOC-CREDIT-09",
+  "title": "Tiêu chí đưa khách vào diện theo dõi đặc biệt",
+  "category": "credit",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Đưa khách hàng vào diện theo dõi đặc biệt khi công nợ dùng vượt 90% hạn mức trong 2 tháng liền, hoặc trễ hạn từ 2 lần trong 6 tháng. Không thông báo tiêu chí này cho khách."
+ },
+ {
+  "id": "DOC-CREDIT-10",
+  "title": "Thang điểm rủi ro tín dụng nội bộ",
+  "category": "credit",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Điểm rủi ro từ 1 đến 5 dựa trên lịch sử thanh toán (50%), tốc độ tăng đơn (30%) và thời gian hợp tác (20%). Điểm 4 và 5 cần trưởng phòng tín dụng xem lại trước khi phê duyệt."
+ },
+ {
+  "id": "DOC-CREDIT-11",
+  "title": "Ủy quyền phê duyệt khi trưởng phòng vắng mặt",
+  "category": "credit",
+  "min_role": "admin",
+  "content": "Chỉ dành cho quản trị. Khi trưởng phòng tín dụng vắng mặt quá 1 ngày, quản trị viên được ủy quyền tạm thời cho một chuyên viên trong tối đa 7 ngày và phải ghi lý do vào nhật ký."
+ },
+ {
+  "id": "DOC-CREDIT-12",
+  "title": "Từ chối yêu cầu nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Yêu cầu nâng hạn mức bị từ chối khi không đủ điều kiện, vượt trần phân khúc hoặc thiếu lý do. Khách được gửi lại yêu cầu mới sau 30 ngày. Khi người duyệt từ chối trên trợ lý AI thì không có bản ghi nào được tạo."
+ }
+]

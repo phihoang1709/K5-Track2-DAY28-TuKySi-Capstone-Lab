@@ -1,0 +1,44 @@
+[
+ {
+  "id": "DOC-DATA-01",
+  "title": "Số liệu Gold là gì và khi nào được công bố",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Gold là số liệu tổng hợp đã kiểm tra và được phép sử dụng. Dữ liệu nguồn thay đổi sẽ được cập nhật lên Gold sau khoảng 1 đến 2 phút. Khi dữ liệu vi phạm hợp đồng, Gold giữ nguyên phiên bản cũ cho đến khi nguồn được sửa."
+ },
+ {
+  "id": "DOC-DATA-02",
+  "title": "Phải nêu phiên bản khi trích số liệu",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Mọi báo cáo và câu trả lời có dùng số liệu tổng hợp phải nêu số phiên bản Gold (gold_version). Nhờ đó người khác kiểm lại được đúng con số tại thời điểm đó."
+ },
+ {
+  "id": "DOC-DATA-03",
+  "title": "Hợp đồng dữ liệu kiểm tra những gì",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Hợp đồng dữ liệu kiểm tra mã không trùng, tên không rỗng, phân khúc và trạng thái hợp lệ, số tiền không âm, hạn mức không vượt trần phân khúc, đơn hàng và yêu cầu phải thuộc về khách có thật. Vi phạm một điều là cả lượt bị chặn."
+ },
+ {
+  "id": "DOC-DATA-04",
+  "title": "Phân biệt CRM, ERP và Gold",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "CRM giữ hồ sơ khách hàng và hạn mức hiện tại. ERP giữ đơn hàng và yêu cầu nâng hạn mức. Gold là số liệu tổng hợp từ hai nguồn đó. Hỏi hạn mức hiện tại thì xem CRM, hỏi doanh thu thì xem Gold."
+ },
+ {
+  "id": "DOC-DATA-05",
+  "title": "Xử lý khi dữ liệu bị cách ly",
+  "category": "data",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho chuyên viên. Mở báo cáo trong thư mục quarantine để biết dòng sai, sửa tại hệ thống nguồn, không sửa trực tiếp trong kho. Pipeline tự chạy lại trong vòng 1 phút."
+ },
+ {
+  "id": "DOC-DATA-06",
+  "title": "Thời gian lưu trữ dữ liệu",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Dữ liệu giao dịch được lưu 10 năm theo quy định kế toán. Nhật ký hệ thống lưu 90 ngày. Các phiên bản cũ của Gold lưu tối thiểu 30 ngày."
+ }
+]
